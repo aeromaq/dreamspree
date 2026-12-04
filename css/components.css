@@ -878,3 +878,10 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .combo { position: relative; }
 .combo:focus-within { z-index: 30; }
 .when:focus-within, .pax:focus-within { z-index: 31; }
+
+/* Flights tab, Multi-city: one row per flight across the full width */
+.search-form .leg-rows { grid-column: 1 / -1; }
+.search-form .leg-rows .multi-row { background: var(--color-surface-muted); }
+.search-form .leg-rows .multi-row__rm { margin-bottom: 6px; }
+.leg-rows__add { margin-top: var(--s-2); }
+.multi-form__trip { margin-bottom: var(--s-3); }

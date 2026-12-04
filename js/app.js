@@ -852,7 +852,40 @@
         <label class="seg__opt"><input type="radio" name="type" value="domestic" ${st.type === 'domestic' ? 'checked' : ''}><span>${DS.icon('sun')}Domestic</span></label></div><span class="trip-type__help" data-type-help>${typeHelp()}</span></div>`;
     const tripField = () => `<div class="field trip-type" role="radiogroup" aria-labelledby="sw-trip-l"><span class="field__label" id="sw-trip-l">${DS.icon('plane')}Flight</span><div class="seg seg--type">
         <label class="seg__opt"><input type="radio" name="trip" value="return" ${st.trip === 'return' ? 'checked' : ''}><span>Round trip</span></label>
-        <label class="seg__opt"><input type="radio" name="trip" value="oneway" ${st.trip === 'oneway' ? 'checked' : ''}><span>One way</span></label></div><span class="trip-type__help">Airfare only, to any airport in the world</span></div>`;
+        <label class="seg__opt"><input type="radio" name="trip" value="oneway" ${st.trip === 'oneway' ? 'checked' : ''}><span>One way</span></label>
+        <label class="seg__opt"><input type="radio" name="trip" value="multi" ${st.trip === 'multi' ? 'checked' : ''}><span>Multi-city</span></label></div><span class="trip-type__help">${st.trip === 'multi' ? `Up to ${MAX_LEGS} flights, quoted together as one itinerary` : 'Airfare only, to any airport in the world'}</span></div>`;
+    /* Multi-city: one row per flight (From, To, Date). The next flight starts where the last one landed. */
+    const MAX_LEGS = 6; let legSeq = 0;
+    const legRow = (r = {}, i = 0, min = '') => { const n = ++legSeq; return `<li class="multi-row multi-row--flight" data-leg><span class="multi-row__n" aria-hidden="true">${i + 1}</span>` +
+      DS.placeField({ id: `sw-leg-from-${n}`, name: `_from-${n}`, label: 'From', source: 'airports', icon: 'plane', value: r.origin || '', placeholder: 'City, airport or code' }) +
+      DS.placeField({ id: `sw-leg-to-${n}`, name: `_to-${n}`, label: 'To', source: 'airports', icon: 'pin', value: r.to || '', placeholder: 'City, airport or code' }) +
+      `<div class="field"><label class="field__label" for="sw-leg-d-${n}">Date</label><input class="input" type="date" id="sw-leg-d-${n}" data-leg-date min="${esc(min || DS.todayISO())}" value="${esc(r.depart || '')}"><span class="field__error" aria-live="polite"></span></div>` +
+      `<button type="button" class="icon-btn multi-row__rm" data-leg-remove aria-label="Remove flight ${i + 1}">${DS.icon('trash')}</button></li>`; };
+    const legValues = form => $$('[data-leg]', form).map(row => { const [from, to] = $$('[data-combo] input[type="hidden"]', row).map(i => i.value.trim()); return { origin: from, to, depart: $('[data-leg-date]', row).value }; });
+    const syncLegs = form => {
+      const rows = $$('[data-leg]', form);
+      rows.forEach((r, i) => {
+        $('.multi-row__n', r).textContent = i + 1;
+        const rm = $('[data-leg-remove]', r); rm.disabled = rows.length <= 2; rm.setAttribute('aria-label', `Remove flight ${i + 1}`);
+        // A flight cannot leave before the one before it
+        const prev = i ? $('[data-leg-date]', rows[i - 1]).value : ''; $('[data-leg-date]', r).min = prev || DS.todayISO();
+      });
+      const add = $('[data-leg-add]', form); if (add) add.disabled = rows.length >= MAX_LEGS;
+    };
+    const readLegs = form => {
+      const out = [];
+      for (const row of $$('[data-leg]', form)) {
+        const [fromC, toC] = $$('[data-combo]', row), from = $('input[type="hidden"]', fromC).value.trim(), to = $('input[type="hidden"]', toC).value.trim(), d = $('[data-leg-date]', row);
+        if (!from) { DS.comboError(fromC, 'Enter where this flight leaves from.'); return null; }
+        if (!to) { DS.comboError(toC, 'Enter where this flight goes.'); return null; }
+        const fail = msg => { const f = d.closest('.field'); f.classList.add('is-invalid'); $('.field__error', f).textContent = msg; d.focus(); if (DS.motion && DS.motion.shake) DS.motion.shake(f); return null; };
+        if (!d.value) return fail('Choose a date for this flight.');
+        if (d.value < DS.todayISO()) return fail('Choose a date from today onwards.');
+        if (out.length && d.value < out[out.length - 1].depart) return fail('This flight cannot leave before the one before it.');
+        out.push({ origin: from, to, depart: d.value });
+      }
+      return out;
+    };
     const sel = (id, label, icon, options, name) => `<div class="field"><label class="field__label" for="${id}">${label}</label><div class="field__control">${DS.icon(icon)}<select class="select" id="${id}" name="${name}">${options}</select></div></div>`;
     const addBtn = `<button type="submit" class="btn btn--primary btn--lg search-form__submit" data-action="cart">${DS.icon('bagPlus')} Add to Travel Cart</button>`;
     const hint = (icon, text) => `<p class="search-form__hint">${DS.icon(icon)}<span>${text}</span></p>`;
@@ -888,11 +921,20 @@
           DS.whenPicker({ id: 'sw-vwhen', label: 'Travel dates', modes: ['dates', 'month'], retOptional: true, placeholder: 'Not decided yet', datesHelp: 'Not sure yet? Leave the dates empty. Your consultant plans the application around them later.' }) +
           DS.paxPicker({ label: 'Applicants', adults: 1, noun: 'applicant' }),
         cta: addBtn, foot: hint('passport', 'Want to see the documents first? <a href="visa.html">Run the Visa Readiness Checker</a>.') + alt('data-multi="visa"', 'plus', 'Add another country', 'for a multi-country trip') }),
-      flights: () => ({ cols: 4, top: tripField(), body: DS.placeField({ id: 'sw-from', name: 'origin', label: 'From', source: 'airports', icon: 'plane', value: 'MNL', placeholder: 'City, airport or code' }) +
-          DS.placeField({ id: 'sw-to', name: 'to', label: 'To', source: 'airports', icon: 'pin', placeholder: 'City, airport or code', required: true }) +
-          DS.whenPicker({ id: 'sw-fwhen', label: 'Dates', modes: ['dates'], oneWay: st.trip === 'oneway', placeholder: 'Add dates' }) +
-          DS.paxPicker({ label: 'Passengers', noun: 'passenger' }),
-        cta: addBtn, foot: hint('headset', 'Type a city, a country or a 3-letter code such as NRT. Choose the cabin in your cart.') + alt('data-multi="flight"', 'plus', 'Add another flight', 'for a multi-city trip') }),
+      flights: () => {
+        const pax = DS.paxPicker({ label: 'Passengers', noun: 'passenger', adults: carry.adults || 2, children: carry.children || 0, group: carry.group });
+        if (st.trip === 'multi') {
+          const legs = carry.legs && carry.legs.length >= 2 ? carry.legs : [{ origin: 'MNL' }, {}];
+          return { cols: 2, multi: true, top: tripField(),
+            body: `<div class="leg-rows"><ol class="multi-rows" data-legs>${legs.map((r, i) => legRow(r, i, i ? legs[i - 1].depart : '')).join('')}</ol><button type="button" class="btn btn--ghost btn--sm leg-rows__add" data-leg-add>${DS.icon('plus')} Add another flight</button></div>` +
+              sel('sw-cabin', 'Cabin', 'plane', C.cabins.map(c => `<option ${c === (carry.cabin || 'Economy') ? 'selected' : ''}>${esc(c)}</option>`).join(''), 'cabin') + pax,
+            cta: addBtn, foot: hint('headset', `Add each flight in order, up to ${MAX_LEGS}; the next one starts where the last one landed. Type a city, a country or a 3-letter code.`) };
+        }
+        return { cols: 4, top: tripField(), body: DS.placeField({ id: 'sw-from', name: 'origin', label: 'From', source: 'airports', icon: 'plane', value: carry.origin || 'MNL', placeholder: 'City, airport or code' }) +
+            DS.placeField({ id: 'sw-to', name: 'to', label: 'To', source: 'airports', icon: 'pin', value: carry.to || '', placeholder: 'City, airport or code', required: true }) +
+            DS.whenPicker({ id: 'sw-fwhen', label: 'Dates', modes: ['dates'], oneWay: st.trip === 'oneway', placeholder: 'Add dates', value: carry.depart ? { when: 'dates', depart: carry.depart, ret: st.trip === 'oneway' ? '' : carry.ret } : {} }) + pax,
+          cta: addBtn, foot: hint('headset', 'Type a city, a country or a 3-letter code such as NRT. Flying to several cities? Choose Multi-city.') };
+      },
       hotels: () => ({ cols: 3, body: DS.placeField({ id: 'sw-hcity', name: 'city', label: 'Destination', source: 'places', placeholder: 'City or area', required: true }) +
           DS.whenPicker({ id: 'sw-hwhen', label: 'Check-in – check-out', labels: { depart: 'Check-in', ret: 'Check-out' }, modes: ['dates'], placeholder: 'Add dates' }) +
           DS.paxPicker({ label: 'Guests and rooms', noun: 'guest', rooms: 1 }),
@@ -918,7 +960,8 @@
     const render = id => {
       current = id;
       const f = FORMS[id](); carry = {};
-      panel.innerHTML = `<form class="search-form search-form--${id} ${f.top ? 'has-type' : ''}" style="--cols:${f.cols}" data-tabform="${id}" novalidate>${f.top || ''}${f.body}${f.cta}<div class="search-form__foot">${f.foot}</div></form>`;
+      panel.innerHTML = `<form class="search-form search-form--${id} ${f.top ? 'has-type' : ''} ${f.multi ? 'search-form--multi' : ''}" style="--cols:${f.cols}" data-tabform="${id}" novalidate>${f.top || ''}${f.body}${f.cta}<div class="search-form__foot">${f.foot}</div></form>`;
+      if (f.multi) syncLegs($('form', panel));
       panel.id = 'spanel'; panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', 'stab-' + id);
       if (DS.motion && DS.motion.tabIn) DS.motion.tabIn(panel);
     };
@@ -946,7 +989,17 @@
       }
       if (e.target.id === 'sw-dest') syncTourDates(form);
       if (e.target.id === 'sw-tsvc') syncTransport(form);
-      if (e.target.name === 'trip') { st.trip = e.target.value; DS.whenSetOneWay($('#sw-fwhen', form), st.trip === 'oneway'); }
+      if (e.target.matches('[data-leg-date]')) { e.target.closest('.field').classList.remove('is-invalid'); syncLegs(form); }
+      if (e.target.name === 'trip') {
+        const prev = st.trip, next = e.target.value; st.trip = next;
+        if (prev !== 'multi' && next !== 'multi') { DS.whenSetOneWay($('#sw-fwhen', form), next === 'oneway'); return; }
+        // To or from Multi-city: redraw the tab, keeping what was entered
+        const data = formData(form), pax = { adults: +data.adults || 2, children: +data.children || 0, group: data.group };
+        if (next === 'multi') carry = { ...pax, legs: [{ origin: data.origin || 'MNL', to: data.to, depart: data.depart }, { origin: data.to, depart: data.ret }] };
+        else { const legs = legValues(form), first = legs[0] || {}, last = legs[legs.length - 1] || {}; carry = { ...pax, origin: first.origin, to: first.to, depart: first.depart, ret: legs.length > 1 ? last.depart : '' }; }
+        render('flights');
+        const r = $(`input[name="trip"][value="${next}"]`, panel); if (r) r.focus();
+      }
     });
     const formData = form => Object.fromEntries([...new FormData(form).entries()].filter(([k]) => !k.startsWith('_')));
     // Secondary actions under the form
@@ -957,6 +1010,16 @@
         goTab('custom', { ...data, where: d ? (d.type === 'domestic' ? `${d.name}, Philippines` : d.country) : '' });
         return;
       }
+      if (e.target.closest('[data-leg-add]')) {
+        const list = $('[data-legs]', form), rows = $$('[data-leg]', list); if (rows.length >= MAX_LEGS) return;
+        const last = legValues(form).pop() || {};
+        list.insertAdjacentHTML('beforeend', legRow({ origin: last.to }, rows.length, last.depart));
+        syncLegs(form); const row = list.lastElementChild; if (DS.motion && DS.motion.tabIn) DS.motion.tabIn(row);
+        $$('.combo__input', row)[last.to ? 1 : 0].focus();
+        return;
+      }
+      const rm = e.target.closest('[data-leg-remove]');
+      if (rm && !rm.disabled) { rm.closest('[data-leg]').remove(); syncLegs(form); $('[data-leg-add]', form).focus(); return; }
       const m = e.target.closest('[data-multi]');
       if (m && DS.cart) {
         if (!DS.paxValidate($('[data-pax]', form))) return;
@@ -964,8 +1027,7 @@
         const rows = {
           hotel: [{ city: data.city, depart: data.depart, ret: data.ret }, { depart: data.ret }],
           transport: [{ service: data.service, place: data.place, depart: data.depart, ret: data.ret }, { service: data.service === 'airport-transfer' ? 'airport-transfer' : 'day-tour', place: data.place }],
-          visa: [{ country: data.country, depart: data.depart, ret: data.ret }, { country: data.country === 'japan' ? 'korea' : 'japan', depart: data.ret }],
-          flight: [{ origin: data.origin, to: data.to, depart: data.depart }, { origin: data.to, to: '', depart: data.ret }]
+          visa: [{ country: data.country, depart: data.depart, ret: data.ret }, { country: data.country === 'japan' ? 'korea' : 'japan', depart: data.ret }]
         }[m.dataset.multi];
         DS.cart.openMulti(m.dataset.multi, { rows, ...pax });
       }
@@ -999,6 +1061,11 @@
         DS.routeService('corporate', { destination: data.dest ? 'Other' : 'Multiple / undecided', travelers: adults + children, message: [data.dest ? `Destination: ${data.dest}.` : '', data.when ? `Travel dates: ${DS.whenText(data)}.` : '', data.group ? `Group of ${adults} delegates.` : ''].filter(Boolean).join(' ') }); return;
       }
       const kind = KIND[current];
+      if (kind === 'flight' && st.trip === 'multi') {
+        const legs = readLegs(f); if (!legs) return;
+        DS.cart.addAndShow('flight', { legs, trip: 'multi', cabin: data.cabin || 'Economy', origin: legs[0].origin, to: legs[legs.length - 1].to, depart: legs[0].depart, adults, children, group: data.group });
+        return;
+      }
       if (kind === 'flight') {
         if (!data.to) { DS.comboError($('#sw-to', f).closest('[data-combo]'), 'Enter where you are flying to.'); return; }
         if (!DS.whenValidate(whenRoot, { requireDepart: true, requireRet: true })) return;
