@@ -215,7 +215,7 @@
   .search-form__alt > span { flex: 1; }
   .multi-row, .multi-row--hotel, .multi-row--transport, .multi-row--visa, .multi-row--flight { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 44px; }
   .multi-row__n { position: absolute; top: 10px; left: 12px; margin: 0; }
-  .multi-row .combo, .multi-row--hotel > .field:last-of-type, .multi-row--transport > .field:first-of-type, .multi-row--visa > .field:first-of-type { grid-column: 1 / -1; }
+  .multi-row .combo, .multi-row--hotel > .field:last-of-type, .multi-row--transport > .field:first-of-type, .multi-row--visa > .field:first-of-type, .multi-row--flight > .field:last-of-type { grid-column: 1 / -1; }
   .multi-row__ret[hidden] { display: none; }
   .multi-row__rm { position: absolute; top: 4px; right: 4px; margin: 0; }
   .multi-form__shared { grid-template-columns: minmax(0, 1fr); }

@@ -323,7 +323,8 @@
         const one = v.trip === 'oneway';
         return `<div class="field field--full trip-type" role="radiogroup" aria-labelledby="cf-trip-l"><span class="field__label" id="cf-trip-l">Flight</span><div class="seg seg--type">
             <label class="seg__opt"><input type="radio" name="trip" value="return" ${one ? '' : 'checked'}><span>Round trip</span></label>
-            <label class="seg__opt"><input type="radio" name="trip" value="oneway" ${one ? 'checked' : ''}><span>One way</span></label></div></div>` +
+            <label class="seg__opt"><input type="radio" name="trip" value="oneway" ${one ? 'checked' : ''}><span>One way</span></label>
+            <label class="seg__opt"><input type="radio" name="trip" value="multi"><span>Multi-city</span></label></div></div>` +
           DS.placeField({ id: 'cf-from', name: 'origin', label: 'From', source: 'airports', icon: 'plane', value: v.origin || 'MNL', placeholder: 'City, airport or code' }) +
           DS.placeField({ id: 'cf-to', name: 'to', label: 'To', source: 'airports', value: asAirport(v.to), placeholder: 'City, airport or code', required: true }) +
           W({ label: 'Dates', modes: ['dates'], oneWay: one }) + fSel('cf-cabin', 'Cabin', 'cabin', opts(C.cabins, v.cabin || 'Economy'), 'plane') + P('Passengers');
@@ -367,13 +368,21 @@
     // Multi-city flights are edited in the multi-line form
     if (item && kind === 'flight' && item.d.legs) { openMulti('flight', { uid: item.uid }); return; }
     const v = item ? { ...item.d } : { ...(o.values || {}) };
+    // replaceUid: this form replaces an existing item (a multi-city flight switched back to one flight)
+    const target = item ? item.uid : o.replaceUid;
     const k = C.kinds[kind];
     const form = html(`<form class="cart-form cart-form--${kind}" novalidate>
       <div class="form-grid">${formFields(kind, v, item)}</div>
       <div class="cart-form__foot"><p class="small muted">${DS.icon('info')}<span>${kind === 'visa' ? 'Sample service fee where shown. ' : ''}${kind === 'custom' ? 'A consultant designs the trip and sends one quotation. ' : ''}${item ? 'Changes update your cart straight away.' : 'Prices you do not see here are quoted by your consultant.'}</span></p>
-        <div class="cluster"><button type="button" class="btn btn--ghost" data-modal-close>Cancel</button><button type="submit" class="btn btn--primary">${item ? 'Save changes' : `${DS.icon('bagPlus')} ${SUBMIT_LABEL[kind] || 'Add to Travel Cart'}`}</button></div></div>
+        <div class="cluster"><button type="button" class="btn btn--ghost" data-modal-close>Cancel</button><button type="submit" class="btn btn--primary">${target ? 'Save changes' : `${DS.icon('bagPlus')} ${SUBMIT_LABEL[kind] || 'Add to Travel Cart'}`}</button></div></div>
     </form>`);
     form.addEventListener('change', e => {
+      if (e.target.name === 'trip' && e.target.value === 'multi') {
+        // Multi-city: carry what was entered into the multi-city form (flight 2 starts where flight 1 lands)
+        const d = Object.fromEntries(new FormData(form).entries());
+        openMulti('flight', { rows: [{ origin: d.origin, to: d.to, depart: d.depart }, { origin: d.to, depart: d.ret }], adults: +d.adults || 2, children: +d.children || 0, group: d.group, cabin: d.cabin, replaceUid: target });
+        return;
+      }
       if (e.target.name === 'trip') DS.whenSetOneWay($('[data-when]', form), e.target.value === 'oneway');
       if (e.target.id === 'cf-service') { const t = DS.getTransport(e.target.value), w = $('[data-when]', form); DS.whenSetLabels(w, t.labels); DS.whenSetOneWay(w, t.dates === 'single'); $('[data-svc-note] span', form).textContent = t.blurb; }
     });
@@ -405,10 +414,11 @@
       // Older items kept other field names; clear them so the new ones win
       const legacy = { hotel: { dest: '', checkin: '', nights: '' }, transport: { dest: '', date: '' } }[kind] || {};
       DS.modal.close();
-      if (item) { DS.cart.update(item.uid, { ...legacy, ...data }); DS.toast('Cart updated.'); }
+      if (kind === 'flight') data.legs = null; // a single flight drops any multi-city legs it had
+      if (target) { DS.cart.update(target, { ...legacy, ...data }); DS.toast('Cart updated.'); }
       else setTimeout(() => DS.cart.addAndShow(kind, data), 280);
     });
-    const title = item ? `Edit ${k.label.toLowerCase()}` : kind === 'custom' ? 'Build a custom trip' : `Add ${k.label.toLowerCase()}`;
+    const title = target ? `Edit ${k.label.toLowerCase()}` : kind === 'custom' ? 'Build a custom trip' : `Add ${k.label.toLowerCase()}`;
     DS.modal.open(form, { title, subtitle: kind === 'custom' ? 'Tell us what to include, where and when. A consultant designs the itinerary and quotes it.' : (k.blurb || ''), large: kind !== 'package' && kind !== 'visa' });
     const incl = $('[data-incl]', form); if (incl) DS.inclSync(incl);
   }
@@ -460,13 +470,17 @@
   const rowPlace = row => $('[data-combo] input[type="hidden"]', row).value.trim();
   function openMulti(kind, o = {}) {
     const M = MULTI[kind]; if (!M) return;
-    const item = o.uid ? DS.cart.get(o.uid) : null, d = item ? item.d : o;
+    const item = o.uid ? DS.cart.get(o.uid) : null, d = item ? item.d : o, target = item ? item.uid : o.replaceUid;
     let rows = item ? d.legs : (o.rows && o.rows.length ? o.rows : [{}, {}]);
     rows = rows.map((r, i) => i && !r.depart && !r.origin && !r.place && !r.city ? { ...M.next(rows[i - 1] || {}), ...r } : r);
     let seq = 0;
     const rowHTML = r => { const n = ++seq; return `<li class="multi-row multi-row--${kind}" data-multi-row><span class="multi-row__n" aria-hidden="true"></span>${M.row(r, n)}<button type="button" class="icon-btn multi-row__rm" data-row-remove aria-label="Remove this row">${DS.icon('trash')}</button></li>`; };
+    const tripSeg = kind === 'flight' ? `<div class="field trip-type multi-form__trip" role="radiogroup" aria-labelledby="mf-trip-l"><span class="field__label" id="mf-trip-l">Flight</span><div class="seg seg--type">
+        <label class="seg__opt"><input type="radio" name="_trip" value="return"><span>Round trip</span></label>
+        <label class="seg__opt"><input type="radio" name="_trip" value="oneway"><span>One way</span></label>
+        <label class="seg__opt"><input type="radio" name="_trip" value="multi" checked><span>Multi-city</span></label></div></div>` : '';
     const form = html(`<form class="cart-form multi-form" novalidate>
-      <ol class="multi-rows" data-rows>${rows.map(rowHTML).join('')}</ol>
+      ${tripSeg}<ol class="multi-rows" data-rows>${rows.map(rowHTML).join('')}</ol>
       <button type="button" class="btn btn--ghost btn--sm multi-form__add" data-row-add>${DS.icon('plus')} ${M.add}</button>
       <div class="form-grid multi-form__shared">${M.cabin ? fSel('mf-cabin', 'Cabin', 'cabin', opts(C.cabins, d.cabin || 'Economy'), 'plane') : ''}${DS.paxPicker({ inline: true, label: M.paxLabel, adults: +d.adults || (kind === 'visa' ? 1 : 2), children: +d.children || 0, group: d.group, noun: M.noun, rooms: M.rooms ? (+d.rooms || 1) : undefined })}</div>
       <div class="cart-form__foot"><p class="small muted">${DS.icon('info')}<span>${M.combine ? 'All flights are quoted together as one itinerary.' : 'Each row is added as its own request. Your consultant quotes every one.'}</span></p>
@@ -476,7 +490,7 @@
     const renumber = () => {
       const rs = $$('[data-multi-row]', list);
       rs.forEach((r, i) => { $('.multi-row__n', r).textContent = i + 1; $('[data-row-remove]', r).disabled = rs.length <= min; });
-      $('[data-row-count]', form).textContent = item ? 'Save changes' : M.combine ? `Add ${rs.length} ${M.unit[1]} to cart` : `Add ${rs.length} ${rs.length === 1 ? M.unit[0] : M.unit[1]} to cart`;
+      $('[data-row-count]', form).textContent = target ? 'Save changes' : M.combine ? `Add ${rs.length} ${M.unit[1]} to cart` : `Add ${rs.length} ${rs.length === 1 ? M.unit[0] : M.unit[1]} to cart`;
       $('[data-row-add]', form).disabled = rs.length >= 8;
     };
     const lastRowData = () => { const r = $$('[data-multi-row]', list).pop(); if (!r) return {}; const hid = $$('[data-combo] input[type="hidden"]', r).map(i => i.value); return { ret: rv(r, 'ret'), depart: rv(r, 'depart'), country: rv(r, 'country'), place: hid[0], city: hid[0], to: hid[1] }; };
@@ -489,6 +503,14 @@
       const rm = e.target.closest('[data-row-remove]'); if (rm && !rm.disabled) { rm.closest('[data-multi-row]').remove(); renumber(); }
     });
     form.addEventListener('change', e => {
+      if (e.target.name === '_trip' && e.target.value !== 'multi') {
+        // Back to one flight: keep flight 1, and use the last flight's date as the return
+        const rs = $$('[data-multi-row]', list), first = rs[0], last = rs[rs.length - 1];
+        const [from, to] = first ? $$('[data-combo] input[type="hidden"]', first).map(i => i.value) : [];
+        const v = name => { const i = $(`input[name="${name}"]`, form); return i ? i.value : ''; };
+        openForm('flight', { replaceUid: target, values: { origin: from, to, depart: first ? rv(first, 'depart') : '', ret: e.target.value === 'return' && rs.length > 1 ? rv(last, 'depart') : '', trip: e.target.value, cabin: $('#mf-cabin', form).value, adults: +v('adults') || 2, children: +v('children') || 0, group: v('group') } });
+        return;
+      }
       const row = e.target.closest('[data-multi-row]'); if (!row) return;
       if (e.target.dataset.r === 'depart') { const r = $('[data-r="ret"]', row); if (r) { r.min = e.target.value || today(); if (r.value && r.value < e.target.value) r.value = ''; } }
       if (M.change) M.change(row, e);
@@ -507,12 +529,12 @@
       DS.modal.close();
       if (M.combine) {
         const data = { ...pax, legs: out, trip: 'multi', cabin: $('#mf-cabin', form).value, origin: out[0].origin, to: out[out.length - 1].to, depart: out[0].depart };
-        if (item) { DS.cart.update(item.uid, data); DS.toast('Cart updated.'); return; }
+        if (target) { DS.cart.update(target, data); DS.toast('Cart updated.'); return; }
         setTimeout(() => DS.cart.addAndShow(kind, data), 280); return;
       }
       setTimeout(() => { out.forEach(x => DS.cart.add(kind, { ...x, ...pax })); DS.cart.open({ highlightLast: true }); DS.toast(`${out.length} ${out.length === 1 ? M.unit[0] : M.unit[1]} added to your Travel Cart.`); }, 280);
     });
-    DS.modal.open(form, { title: item ? `Edit ${M.title.toLowerCase()}` : M.title, subtitle: M.sub, large: true });
+    DS.modal.open(form, { title: target ? `Edit ${M.title.toLowerCase()}` : M.title, subtitle: M.sub, large: true });
     renumber();
   }
 
