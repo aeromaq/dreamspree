@@ -90,10 +90,20 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     if (!openSeq || !rootRef.current || !dialogRef.current) return;
     document.body.style.overflow = 'hidden';
     const body = bodyRef.current;
+    // New content always opens at its top
+    if (body) body.scrollTop = 0;
     const sel = state?.focus;
-    const target = (sel && body?.querySelector<HTMLElement>(sel)) || body?.querySelector<HTMLElement>(FOCUSABLE) || dialogRef.current;
-    motion.modalIn(rootRef.current, dialogRef.current, () => target?.focus());
-    target?.focus();
+    const chosen = sel ? body?.querySelector<HTMLElement>(sel) : null;
+    // Focus the first control only if it is on screen without scrolling. In an article
+    // it is far down (a related package, "Ask a consultant"), and focusing it would
+    // scroll the dialog past the start; focus the dialog instead, so the title is read first.
+    const first = body?.querySelector<HTMLElement>(FOCUSABLE);
+    const firstInView = !!first && !!body && first.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom;
+    const target = chosen || (firstInView ? first : null) || dialogRef.current;
+    // A field the caller asked for may scroll into view; anything else must not move the dialog
+    const focus = () => target?.focus({ preventScroll: !chosen });
+    motion.modalIn(rootRef.current, dialogRef.current, focus);
+    focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per opened content
   }, [openSeq]);
 
