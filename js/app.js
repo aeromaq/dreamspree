@@ -283,14 +283,14 @@
   /* "Japan, Japan" reads badly: show the country once when destination and country match */
   DS.placeLabel = p => (p.destination === p.country || p.country.startsWith(p.destination)) ? p.country : `${p.destination}, ${p.country}`;
   DS.renderDestinationCard = (d, opts = {}) => {
-    const pkgs = DS.packagesFor(d.id), priced = pkgs.filter(DS.hasPrice), from = priced.length ? Math.min(...priced.map(p => p.priceFrom)) : 0;
+    const pkgs = DS.packagesFor(d.id), from = pkgs.length ? Math.min(...pkgs.map(p => p.priceFrom)) : 0;
     return `<a class="dest-card ${opts.wide ? 'dest-card--wide' : ''}" href="explore.html?dest=${d.id}">
       <div class="dest-card__media">${DS.picture(d.image, '', { w: 600, h: 750, label: d.name })}</div>
       <div class="dest-card__top">${DS.badgeForVisa(d.visa)}</div>
       <div class="dest-card__body">
         <h3 class="dest-card__name">${esc(d.name)}</h3>
         <p class="dest-card__tag">${esc(d.tagline)}</p>
-        <div class="dest-card__meta"><span>${from ? `From <strong>${fmtPHP(from)}</strong>` : 'Price on request'} · ${pkgs.length} package${pkgs.length === 1 ? '' : 's'}</span><span class="dest-card__arrow" aria-hidden="true">${DS.icon('arrowUpRight')}</span></div>
+        <div class="dest-card__meta"><span>${from ? `From <strong>${fmtPHP(from)}</strong> · ` : ''}${pkgs.length} package${pkgs.length === 1 ? '' : 's'}</span><span class="dest-card__arrow" aria-hidden="true">${DS.icon('arrowUpRight')}</span></div>
       </div></a>`;
   };
   /* Short inclusion tags for cards (derived from the full inclusion list) */
@@ -305,10 +305,8 @@
     if (has(/insurance/i) && tags.length < 3) tags.push('Insurance');
     return tags.slice(0, 3);
   };
-  /* Optional pricing: packages without priceFrom read "Price on request" everywhere */
-  DS.priceBlock = p => DS.hasPrice(p)
-    ? `<div class="pkg-card__price"><small>From, per person</small><span class="price">${fmtPHP(p.priceFrom)} <em>sample</em></span></div>`
-    : `<div class="pkg-card__price"><small>Quoted by a consultant</small><span class="price price--request">Price on request</span></div>`;
+  /* Every package shows its sample starting price */
+  DS.priceBlock = p => `<div class="pkg-card__price"><small>From, per person</small><span class="price">${fmtPHP(p.priceFrom)} <em>sample</em></span></div>`;
   DS.renderPackageCard = (p, opts = {}) => {
     const incl = DS.keyInclusions(p).map(i => `<span class="badge">${esc(i)}</span>`).join('');
     const next = DS.departuresFor(p)[0];
