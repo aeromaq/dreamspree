@@ -3,6 +3,8 @@ import { Manrope } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { PageMotion } from '@/components/layout/PageMotion';
+import { SameRouteScroll } from '@/components/layout/SameRouteScroll';
+import { ScrollRestore } from '@/components/layout/ScrollRestore';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ActionsProvider } from '@/components/providers/ActionsProvider';
@@ -35,7 +37,10 @@ export const viewport: Viewport = { themeColor: '#14301C' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={manrope.variable}>
+    // data-scroll-behavior: the CSS uses smooth scrolling for in-page links; this tells
+    // Next.js to switch it off during route changes so each new page starts at the top
+    // instantly (a slow smooth scroll was being cancelled by the scroll animations).
+    <html lang="en" className={manrope.variable} data-scroll-behavior="smooth">
       <body className="page">
         <a className="skip-link" href="#main">Skip to content</a>
         <TodayProvider today={todayISO()}>
@@ -49,6 +54,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   <CartDrawer />
                   <ModalHost />
                   <PageMotion />
+                  <SameRouteScroll />
+                  <ScrollRestore />
                 </ActionsProvider>
               </ModalProvider>
             </CartProvider>

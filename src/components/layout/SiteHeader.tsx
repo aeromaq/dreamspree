@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useActions } from '@/components/providers/ActionsProvider';
 import { useCart } from '@/components/providers/CartProvider';
 import { company } from '@/data/company';
+import { SEARCH_TAB_EVENT } from '@/lib/search-tab';
 import { Drawer } from './Drawer';
 
 type NavKey = 'home' | 'explore' | 'packages' | 'visa' | 'cart' | 'about';
@@ -102,7 +103,14 @@ export function SiteHeader() {
           <Link href="/" {...active('home')} onClick={closeMenu}>Home</Link>
           <Link href="/explore" {...active('explore')} onClick={closeMenu}>Explore Destinations</Link>
           <Link href="/explore#packages" {...active('packages')} onClick={closeMenu}>Travel Packages</Link>
-          <Link href="/#custom" onClick={closeMenu}>Build a Custom Trip</Link>
+          <Link href="/#custom" onClick={e => {
+            closeMenu();
+            // Already on the homepage: the router changes no page and fires no hashchange,
+            // so switch the search panel to Custom Trip once the menu has slid away
+            if (pathname !== '/') return;
+            e.preventDefault();
+            setTimeout(() => window.dispatchEvent(new CustomEvent(SEARCH_TAB_EVENT, { detail: 'custom' })), 350);
+          }}>Build a Custom Trip</Link>
           <Link href="/visa" {...active('visa')} onClick={closeMenu}>Visa Assistance</Link>
           <Link href="/#services" onClick={closeMenu}>Our Services</Link>
           <Link href="/cart" {...active('cart')} onClick={closeMenu}>Travel Cart <span className="drawer__count" data-count={n}>{n}</span></Link>

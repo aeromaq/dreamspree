@@ -28,6 +28,7 @@ import type { CartData, FlightLeg } from '@/lib/cart/types';
 import { departuresFor, getDestination, getTransport } from '@/lib/catalog';
 import type { SingleRoute } from '@/lib/includes';
 import { motion } from '@/lib/motion';
+import { SEARCH_TAB_EVENT } from '@/lib/search-tab';
 import { paxToData, toPax, type Pax } from '@/lib/pax';
 import { pickWhen, whenStateFrom, whenText, whenValueOf, type WhenMode, type WhenState } from '@/lib/when';
 import type { CartKind, IconName, TripType } from '@/types';
@@ -47,7 +48,6 @@ const TABS: { id: TabId; icon: IconName }[] = [
 const MAX_LEGS = 6;
 
 /** Opens a search tab from elsewhere on the page (e.g. the menu's "Build a Custom Trip"). */
-export const SEARCH_TAB_EVENT = 'ds:search-tab';
 
 export function SearchWidget() {
   const [tab, setTab] = useState<TabId>('tours');
@@ -77,7 +77,13 @@ export function SearchWidget() {
   useEffect(() => {
     const open = (smooth: boolean) => {
       goTab('custom');
-      setTimeout(() => rootRef.current?.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' }), smooth ? 0 : 300);
+      if (smooth) { setTimeout(() => rootRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 0); return; }
+      // On arrival from another page jump instantly (a slow smooth scroll would be
+      // cancelled by the scroll animations measuring the new page), and again once
+      // they and the closing menu have settled
+      const jump = () => rootRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      jump();
+      setTimeout(jump, 400);
     };
     if (window.location.hash === '#custom') open(false);
     const onHash = () => { if (window.location.hash === '#custom') open(true); };
