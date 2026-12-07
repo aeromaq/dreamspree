@@ -1,0 +1,60 @@
+import type { Metadata, Viewport } from 'next';
+import { Manrope } from 'next/font/google';
+import type { ReactNode } from 'react';
+import { CartDrawer } from '@/components/cart/CartDrawer';
+import { PageMotion } from '@/components/layout/PageMotion';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { ActionsProvider } from '@/components/providers/ActionsProvider';
+import { CartProvider } from '@/components/providers/CartProvider';
+import { ModalHost, ModalProvider } from '@/components/providers/ModalProvider';
+import { TodayProvider } from '@/components/providers/TodayProvider';
+import { ToastProvider } from '@/components/providers/ToastProvider';
+import { todayISO } from '@/lib/dates';
+import '@/styles/styles.css';
+import '@/styles/components.css';
+import '@/styles/responsive.css';
+
+const manrope = Manrope({ subsets: ['latin'], weight: 'variable', variable: '--font-manrope', display: 'swap' });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dreamspree.vercel.app'),
+  title: {
+    default: 'Your next great story starts here · Dreamspree Travel & Tours',
+    template: '%s · Dreamspree Travel & Tours',
+  },
+  description: 'Curated travel packages, visa assistance and human travel consultants for Filipino travelers. Dreamspree stands behind your whole trip.',
+  icons: {
+    icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/assets/icons/favicon.svg', type: 'image/svg+xml' }],
+    apple: '/assets/icons/apple-touch-icon.png',
+  },
+  manifest: '/site.webmanifest',
+};
+
+export const viewport: Viewport = { themeColor: '#14301C' };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={manrope.variable}>
+      <body className="page">
+        <a className="skip-link" href="#main">Skip to content</a>
+        <TodayProvider today={todayISO()}>
+          <ToastProvider>
+            <CartProvider>
+              <ModalProvider>
+                <ActionsProvider>
+                  <SiteHeader />
+                  <main id="main">{children}</main>
+                  <SiteFooter />
+                  <CartDrawer />
+                  <ModalHost />
+                  <PageMotion />
+                </ActionsProvider>
+              </ModalProvider>
+            </CartProvider>
+          </ToastProvider>
+        </TodayProvider>
+      </body>
+    </html>
+  );
+}
