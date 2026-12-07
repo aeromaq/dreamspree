@@ -11,7 +11,7 @@
   function initExplore() {
     const root = $('[data-explore]'); if (!root) return;
     const q = DS.params();
-    const MAX = Math.max(...DS.packages.filter(DS.hasPrice).map(p => p.priceFrom));
+    const MAX = Math.max(...DS.packages.map(p => p.priceFrom));
     const regions = [...new Set(DS.destinations.map(d => d.region))];
     const categories = [...new Set(DS.packages.map(p => p.category))];
     const state = {
@@ -45,7 +45,7 @@
       <div class="filter-group"><label class="field__label" for="f-budget">Budget per person (up to)</label><input class="range" id="f-budget" type="range" min="10000" max="${MAX}" step="1000" value="${MAX}" aria-valuetext="${fmtPHP(MAX)}"><div class="range-out"><span>₱10,000</span><span data-budget-out>${fmtPHP(MAX)}</span></div></div>
       <div class="filter-group"><label class="field__label" for="f-dur">Trip duration</label><select class="select" id="f-dur">${[['any', 'Any length'], ['short', 'Up to 3 days'], ['mid', '4 to 5 days'], ['long', '6 days or more']].map(([v, l]) => `<option value="${v}" ${state.duration === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="filter-group"><span class="field__label">Travel type</span><div class="cluster" style="gap:6px">${categories.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div></div>
-      <p class="small muted" style="margin:0">All packages are sample data for this prototype. Prices are illustrative, per person, in PHP. Packages priced on request are hidden while a budget limit is set.</p>`;
+      <p class="small muted" style="margin:0">All packages are sample data for this prototype. Prices are illustrative, per person, in PHP. Custom dates and groups of 13 or more are quoted by a consultant.</p>`;
     $('#f-q', filters).addEventListener('input', debounce(e => { state.q = e.target.value.trim(); apply(); }, 180));
     filters.addEventListener('change', e => {
       const t = e.target; if (t.id === 'f-q') return; // search input is handled on input (debounced)
@@ -98,7 +98,7 @@
         if (state.dest && p.destinationId !== state.dest) return false;
         if (state.type.length && !state.type.includes(p.type)) return false;
         if (state.region.length && !state.region.includes(p.region)) return false;
-        if (state.budget < MAX && (!DS.hasPrice(p) || p.priceFrom > state.budget)) return false;
+        if (state.budget < MAX && p.priceFrom > state.budget) return false;
         if (state.duration === 'short' && p.duration.days > 3) return false;
         if (state.duration === 'mid' && (p.duration.days < 4 || p.duration.days > 5)) return false;
         if (state.duration === 'long' && p.duration.days < 6) return false;
@@ -106,8 +106,7 @@
         if (state.q) { const s = state.q.toLowerCase(); if (![p.title, p.destination, p.country, p.summary, p.category, ...p.highlights].join(' ').toLowerCase().includes(s)) return false; }
         return true;
       });
-      const pv = (p, hi) => DS.hasPrice(p) ? p.priceFrom : (hi ? -1 : Infinity); // priced on request sorts last
-      const sorters = { 'price-asc': (a, b) => pv(a) - pv(b), 'price-desc': (a, b) => pv(b, 1) - pv(a, 1), 'dur-asc': (a, b) => a.duration.days - b.duration.days, 'dur-desc': (a, b) => b.duration.days - a.duration.days, recommended: (a, b) => (DS.featuredIds.indexOf(a.id) + 1 || 99) - (DS.featuredIds.indexOf(b.id) + 1 || 99) };
+      const sorters = { 'price-asc': (a, b) => a.priceFrom - b.priceFrom, 'price-desc': (a, b) => b.priceFrom - a.priceFrom, 'dur-asc': (a, b) => a.duration.days - b.duration.days, 'dur-desc': (a, b) => b.duration.days - a.duration.days, recommended: (a, b) => (DS.featuredIds.indexOf(a.id) + 1 || 99) - (DS.featuredIds.indexOf(b.id) + 1 || 99) };
       list.sort(sorters[state.sort] || sorters.recommended);
       if (hasDates() && state.sort === 'recommended') list.sort((a, b) => (matchFor(b) ? 1 : 0) - (matchFor(a) ? 1 : 0));
       renderIntro();
@@ -160,7 +159,6 @@
     }
     document.title = `${p.title} · Dreamspree Travel & Tours`;
     const dest = DS.getDestination(p.destinationId);
-    const priced = DS.hasPrice(p);
     const clamp = (v, lo, hi, dflt) => Math.min(hi, Math.max(lo, parseInt(v, 10) || dflt));
     const deps = DS.departuresFor(p);
     const sel = { adults: clamp(q.get('adults') || q.get('pax'), 1, DS.GROUP_MAX, 2), children: clamp(q.get('children'), 0, DS.PAX_MAX, 0), group: q.get('group') === '1', date: deps.length ? deps[0].date : '', ret: deps.length ? deps[0].ret : '', custom: !deps.length };
@@ -182,7 +180,7 @@
           <div class="cluster" style="gap:6px;margin-bottom:.75rem"><span class="badge badge--ocean">${esc(p.category)}</span><span class="badge">${p.type === 'domestic' ? 'Domestic' : 'International'}</span>${visaBadge}<span class="badge badge--demo">Sample package</span></div>
           <h1 class="display">${esc(p.title)}</h1>
           <div class="pkg-head__meta"><span>${DS.icon('pin')}${esc(DS.placeLabel(p))}</span><span>${DS.icon('clock')}${p.duration.days} days, ${p.duration.nights} nights</span><span>${DS.icon('users')}${esc(p.groupSize)}</span><span>${DS.icon('calendar')}${deps.length ? `Next sample departure ${esc(DS.fmtRange(deps[0].date, deps[0].ret))}` : 'Dates on request'}</span>${p.validUntil ? `<span>${DS.icon('history')}Valid until ${esc(fmtDate(p.validUntil))}</span>` : ''}</div>
-          ${priced ? `<div class="pkg-head__price"><span class="price">${fmtPHP(p.priceFrom)}</span><small>per person, from · sample price</small></div>` : `<div class="pkg-head__price"><span class="price price--request">Price on request</span><small>quoted by a consultant for your dates and group</small></div>`}
+          <div class="pkg-head__price"><span class="price">${fmtPHP(p.priceFrom)}</span><small>per person, from · sample price</small></div>
           <div class="cluster" style="gap:5px;margin-top:.5rem">${DS.keyInclusions(p).map(i => `<span class="badge badge--teal">${DS.icon('check')}${esc(i)}</span>`).join('')}</div>
         </div>
         <div class="pkg-head__actions"><button type="button" class="btn btn--ghost" data-share>${DS.icon('share')} Share</button><button type="button" class="btn btn--ghost" data-pkg-add>${DS.icon('bagPlus')} <span data-pkg-add-label>Add to cart</span></button><a class="btn btn--primary" href="#booking">Choose dates ${DS.icon('arrowRight', 'arrow')}</a></div>
@@ -236,13 +234,13 @@
     /* ----- Booking panel ----- */
     const panel = $('[data-booking]');
     panel.innerHTML = `
-      <div>${priced ? `<div class="booking__price"><span class="price">${fmtPHP(p.priceFrom)}</span><small>per person, from</small></div><span class="badge badge--demo">Illustrative sample price</span>` : `<div class="booking__price"><span class="price price--request">Price on request</span></div><span class="badge">Quoted for your dates and group</span>`}</div>
+      <div><div class="booking__price"><span class="price">${fmtPHP(p.priceFrom)}</span><small>per person, from</small></div><span class="badge badge--demo">Illustrative sample price</span></div>
       ${DS.departureList(p, sel, { name: 'bk-dep' })}
-      ${DS.paxPicker({ inline: true, full: false, label: 'Travelers', adults: sel.adults, children: sel.children, group: sel.group, childNote: `2 to 11 years${priced ? ` · ${Math.round(p.childRate * 100)}% of adult rate (sample)` : ''}` })}
-      ${priced ? `<div class="booking__total" data-total-box aria-live="polite"><div><span data-line-adults></span><span data-sub-adults></span></div><div data-row-children hidden><span data-line-children></span><span data-sub-children></span></div><div class="total"><span>Estimated total</span><span data-total data-value="0">₱0</span></div></div>
+      ${DS.paxPicker({ inline: true, full: false, label: 'Travelers', adults: sel.adults, children: sel.children, group: sel.group, childNote: `2 to 11 years · ${Math.round(p.childRate * 100)}% of adult rate (sample)` })}
+      <div class="booking__total" data-total-box aria-live="polite"><div><span data-line-adults></span><span data-sub-adults></span></div><div data-row-children hidden><span data-line-children></span><span data-sub-children></span></div><div class="total"><span>Estimated total</span><span data-total data-value="0">₱0</span></div></div>
       <p class="booking__note" data-est-note>${DS.icon('info')}<span>Estimate only. Final pricing depends on dates, airfare and room configuration and is confirmed in writing by your consultant. No payment is taken on this prototype.</span></p>
       <p class="booking__note booking__note--request" data-group-note hidden>${DS.icon('users')}<span>Group booking: your consultant quotes group rates for your group size.</span></p>
-      <p class="booking__note booking__note--request" data-custom-note hidden>${DS.icon('sparkles')}<span>Custom trip: the sample price applies to scheduled departures only. Your consultant quotes your dates.</span></p>` : `<p class="booking__note booking__note--request">${DS.icon('info')}<span>This package is priced on request. Add it to your Travel Cart with your dates and group, and your consultant sends the price in your quotation.</span></p>`}
+      <p class="booking__note booking__note--request" data-custom-note hidden>${DS.icon('sparkles')}<span>Custom trip: the sample price applies to scheduled departures only. Your consultant quotes your dates.</span></p>
       <button type="button" class="btn btn--primary btn--lg btn--block" data-pkg-add>${DS.icon('bagPlus')} <span data-pkg-add-label>Add to Travel Cart</span></button>
       <p class="booking__incart" data-incart hidden>${DS.icon('bagCheck')}<span>In your Travel Cart. <button type="button" class="btn btn--link btn--sm" data-cart-open>View cart</button></span></p>
       <button type="button" class="btn btn--ghost btn--block" data-request-booking>Request a quotation for this package only</button>
@@ -255,7 +253,6 @@
     const isCustom = () => DS.readDeparture(depList).custom;
     function calc(animate) {
       readPax();
-      if (!priced) return 0;
       // Custom dates and groups have no sample price: show a note instead of a total
       const custom = isCustom(), group = sel.group, mb = $('[data-mobile-total]');
       $('[data-total-box]', panel).hidden = custom || group; $('[data-est-note]', panel).hidden = custom || group; $('[data-custom-note]', panel).hidden = !custom; $('[data-group-note]', panel).hidden = !group || custom;
@@ -294,11 +291,11 @@
     function requestBooking() {
       if (!DS.validateDeparture(depList) || !DS.paxValidate(paxRoot)) return;
       const total = calc(false), custom = isCustom() || sel.group;
-      const summary = `<div><span>Package</span><strong>${esc(p.title)}</strong></div><div><span>Departure</span><strong>${esc(dateLabel())}</strong></div><div><span>Travelers</span><strong>${esc(DS.paxLabel(sel.adults, sel.children, 'traveler', undefined, sel.group))}</strong></div><div class="total"><span>${priced && !custom ? 'Estimated total (sample)' : 'Price'}</span><strong>${priced && !custom ? fmtPHP(total) : 'On request'}</strong></div>`;
+      const summary = `<div><span>Package</span><strong>${esc(p.title)}</strong></div><div><span>Departure</span><strong>${esc(dateLabel())}</strong></div><div><span>Travelers</span><strong>${esc(DS.paxLabel(sel.adults, sel.children, 'traveler', undefined, sel.group))}</strong></div><div class="total"><span>${custom ? 'Price' : 'Estimated total (sample)'}</span><strong>${custom ? 'Quoted by your consultant' : fmtPHP(total)}</strong></div>`;
       DS.openEnquiry({ service: 'booking', destination: p.destination, travelers: sel.adults + sel.children, date: DS.readDeparture(depList).date, summary, title: 'Request a quotation for this package', subtitle: 'A consultant checks availability and confirms the final price. Nothing is charged and no reservation is made on this prototype.', cta: 'Send quotation request', message: `Quotation request for “${p.title}”, departing ${dateLabel()}, ${DS.paxLabel(sel.adults, sel.children, 'traveler', undefined, sel.group).toLowerCase()}.` });
     }
     $('[data-request-booking]', panel).addEventListener('click', requestBooking);
-    const mbar = $('[data-mobile-bar]'); if (mbar) { mbar.innerHTML = `<div><span class="${priced ? 'price' : 'price price--request'}" data-mobile-total>${priced ? fmtPHP(calc(false)) : 'Price on request'}</span><small>${priced ? 'Sample total · ' : ''}<a href="#booking">change dates</a></small></div><button type="button" class="btn btn--primary" data-pkg-add>${DS.icon('bagPlus')} <span data-pkg-add-label>Add to Travel Cart</span></button>`; document.body.classList.add('has-mobile-bar'); }
+    const mbar = $('[data-mobile-bar]'); if (mbar) { mbar.innerHTML = `<div><span class="price" data-mobile-total>${fmtPHP(calc(false))}</span><small>Sample total · <a href="#booking">change dates</a></small></div><button type="button" class="btn btn--primary" data-pkg-add>${DS.icon('bagPlus')} <span data-pkg-add-label>Add to Travel Cart</span></button>`; document.body.classList.add('has-mobile-bar'); }
     syncCartState(); calc(false);
 
     /* ----- Related ----- */

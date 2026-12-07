@@ -32,7 +32,7 @@
           <div class="cart-line__top">
             <div class="cart-line__info"><span class="cart-line__kind">${DS.icon(x.icon)}${esc(x.kindLabel)}</span><h3>${x.href ? `<a href="${x.href}">${esc(x.title)}</a>` : esc(x.title)}</h3>
               <ul class="cart-line__meta">${x.lines.map(([ic, t]) => `<li>${DS.icon(ic)}${esc(t)}</li>`).join('')}</ul></div>
-            <div class="cart-line__price"><span class="${x.price != null ? 'price' : 'price price--request'}">${x.price != null ? fmtPHP(x.price) : 'Price on request'}</span><small>${esc(x.price != null ? x.note : 'Quoted by your consultant')}</small></div>
+            <div class="cart-line__price"><span class="${x.price != null ? 'price' : 'price price--request'}">${x.price != null ? fmtPHP(x.price) : 'To be quoted'}</span><small>${esc(x.price != null ? x.note : 'Quoted by your consultant')}</small></div>
           </div>
           <div class="cart-line__actions">
             ${group ? `<div class="cart-line__qty cart-line__qty--group">${DS.icon('users')}<span><strong>Group booking</strong> · ${a} ${noun}s</span></div>` : `<div class="cart-line__qty"><span class="small muted">Adults</span><div class="counter counter--sm"><button type="button" class="counter__btn" data-qty="-1" aria-label="Fewer ${noun}s for ${esc(x.title)}" ${a <= 1 ? 'disabled' : ''}>${DS.icon('minus')}</button><span class="counter__val" aria-live="polite">${a}</span><button type="button" class="counter__btn" data-qty="1" aria-label="More ${noun}s for ${esc(x.title)}" ${a + c >= DS.PAX_MAX ? 'disabled' : ''}>${DS.icon('plus')}</button></div></div>`}
@@ -55,7 +55,7 @@
     function summary(t, opts = {}) {
       const start = t.items.map(x => x.start).filter(Boolean).sort()[0];
       return `<h2>Order summary</h2>
-        <ul class="cart-summary__items">${t.items.map(x => `<li><span>${esc(x.title)}</span><strong class="${x.price != null ? '' : 'muted'}">${x.price != null ? fmtPHP(x.price) : 'On request'}</strong></li>`).join('')}</ul>
+        <ul class="cart-summary__items">${t.items.map(x => `<li><span>${esc(x.title)}</span><strong class="${x.price != null ? '' : 'muted'}">${x.price != null ? fmtPHP(x.price) : 'To be quoted'}</strong></li>`).join('')}</ul>
         ${start ? `<p class="cart-summary__when">${DS.icon('calendar')}Trip starts around <strong>${esc(start.length === 10 ? fmtDate(start) : start)}</strong></p>` : ''}
         ${DS.cart.summaryRows(t)}
         ${opts.cta ? `<button type="button" class="btn btn--primary btn--lg btn--block" data-checkout>Request quotation ${DS.icon('arrowRight', 'arrow')}</button><a class="btn btn--ghost btn--block" href="explore.html">Continue browsing</a><button type="button" class="btn btn--link btn--sm" data-clear-cart>Clear cart</button>` : ''}
@@ -80,7 +80,7 @@
           <aside class="cart-summary" aria-label="Order summary">${summary(t, { cta: true })}</aside>
         </div>`;
       mbar.hidden = false; document.body.classList.add('has-mobile-bar');
-      mbar.innerHTML = `<div><span class="${t.pricedCount ? 'price' : 'price price--request'}">${t.pricedCount ? fmtPHP(t.subtotal) : 'On request'}</span><small>${list.length} item${list.length === 1 ? '' : 's'}${t.requestCount ? ` · ${t.requestCount} on request` : ''}</small></div><button type="button" class="btn btn--primary" data-checkout>Request quotation</button>`;
+      mbar.innerHTML = `<div><span class="${t.pricedCount ? 'price' : 'price price--request'}">${t.pricedCount ? fmtPHP(t.subtotal) : 'To be quoted'}</span><small>${list.length} item${list.length === 1 ? '' : 's'}${t.requestCount ? ` · ${t.requestCount} to be quoted` : ''}</small></div><button type="button" class="btn btn--primary" data-checkout>Request quotation</button>`;
       DS.hydrateImages(root);
     }
     function completeTrip(empty) {
@@ -129,10 +129,10 @@
       root.innerHTML = `<div class="cart-done">
         <div class="success-icon">${DS.icon('check')}</div>
         <h2>Thanks, ${esc(sent.name)}. Your quotation request is in.</h2>
-        <p class="muted">Reference <strong>${esc(sent.ref)}</strong> · ${t.items.length} item${t.items.length === 1 ? '' : 's'}${t.requestCount ? `, ${t.requestCount} priced on request` : ''}</p>
+        <p class="muted">Reference <strong>${esc(sent.ref)}</strong> · ${t.items.length} item${t.items.length === 1 ? '' : 's'}${t.requestCount ? `, ${t.requestCount} to be quoted` : ''}</p>
         <ol class="cart-done__next">
           <li><strong>Within one business day</strong><span>A consultant reviews every item and contacts you on ${esc(sent.contact)}.</span></li>
-          <li><strong>Your written quotation</strong><span>Prices for every item, including the ones priced on request, with what is and is not included.</span></li>
+          <li><strong>Your written quotation</strong><span>Prices for every item, including the ones still to be quoted, with what is and is not included.</span></li>
           <li><strong>You decide</strong><span>Accept, change or ask questions. Nothing is booked or charged until you confirm.</span></li>
         </ol>
         <div class="demo-banner">${DS.icon('info')}<span>Prototype only: nothing was transmitted or stored. In production this would create a quotation request for the consultant team.</span></div>

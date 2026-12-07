@@ -98,13 +98,13 @@ window.DS = window.DS || {};
   const FAQ_DOM = [
     { q: 'Are flights included?', a: 'Yes, round-trip domestic flights from Manila are part of this package unless marked “land only”.' },
     { q: 'What happens if the weather turns?', a: 'Island hopping follows Coast Guard advisories. If a boat day is cancelled, we rebook it or refund the activity portion.' },
-    { q: 'Can we add extra nights?', a: 'Yes. Extra nights at the same resort are quoted on request.' },
+    { q: 'Can we add extra nights?', a: 'Yes. Extra nights at the same resort are quoted by your consultant.' },
     { q: 'Is this good for families?', a: 'Most domestic packages are family friendly. Mention children’s ages and your consultant will adjust activities and pricing.' }
   ];
 
   /* ---------- Packages ----------
-     priceFrom is optional. Set it to null when a package should not show a price:
-     cards, the package page and the Travel Cart then show "Price on request".
+     Every package needs a priceFrom (per adult, PHP, sample). Trips that do not fit
+     a package are handled by the Custom Trip and quotation request flows instead.
      validUntil is the last date the package can depart (sample). Departures after it
      are hidden, and custom dates cannot go past it. Each departure ends after
      duration.nights, so the site shows it as a date range.
@@ -155,7 +155,7 @@ window.DS = window.DS || {};
     },
     {
       id: 'kr-seoul-nami', validUntil: '2027-12-15', airport: 'ICN', title: 'Seoul City & Nami Island Escape', destinationId: 'south-korea', destination: 'South Korea', country: 'South Korea', type: 'international', region: 'East Asia',
-      category: 'Culture', duration: { days: 5, nights: 4 }, priceFrom: null, childRate: 0.85, groupSize: 'Join-in, up to 20 travelers',
+      category: 'Culture', duration: { days: 5, nights: 4 }, priceFrom: 42900, childRate: 0.85, groupSize: 'Join-in, up to 20 travelers',
       images: ['1538669715315-155098f0fb1d', '1583833008338-31a6657917ab', '1517154421773-0529f29ea451', '1548115184-bc6544d06a58', '1534274867514-d5b47ef89ed7'],
       summary: 'Palaces, markets and a hanbok morning in Seoul, plus a full-day trip to Nami Island and the Garden of Morning Calm.',
       highlights: ['Gyeongbokgung in hanbok', 'Nami Island and Petite France', 'Myeongdong street food crawl', 'N Seoul Tower at sunset', 'Hongdae free evening'],
@@ -237,7 +237,7 @@ window.DS = window.DS || {};
     },
     {
       id: 'vn-danang-hoian', validUntil: '2027-09-30', airport: 'DAD', title: 'Da Nang, Ba Na Hills & Hoi An', destinationId: 'vietnam', destination: 'Vietnam', country: 'Vietnam', type: 'international', region: 'Southeast Asia',
-      category: 'Leisure', duration: { days: 4, nights: 3 }, priceFrom: null, childRate: 0.85, groupSize: 'Private, 2 to 8 travelers',
+      category: 'Leisure', duration: { days: 4, nights: 3 }, priceFrom: 34900, childRate: 0.85, groupSize: 'Private, 2 to 8 travelers',
       images: ['1559592413-7cec4d0cae2b', '1555921015-5532091f6026', '1528127269322-539801943592'],
       summary: 'Golden Bridge at Ba Na Hills, My Khe beach afternoons and lantern-lit evenings in Hoi An’s ancient town.',
       highlights: ['Golden Bridge and Ba Na Hills cable car', 'Hoi An lantern boat ride', 'Marble Mountains', 'My Khe Beach stay', 'Tailor-made clothing stop'],
@@ -296,7 +296,7 @@ window.DS = window.DS || {};
     },
     {
       id: 'ph-coron-wrecks', validUntil: '2027-05-31', airport: 'USU', title: 'Coron Lakes, Wrecks & Hot Springs', destinationId: 'palawan', destination: 'Palawan', country: 'Philippines', type: 'domestic', region: 'Mimaropa',
-      category: 'Adventure', duration: { days: 3, nights: 2 }, priceFrom: null, childRate: 0.8, groupSize: 'Join-in, up to 12 travelers',
+      category: 'Adventure', duration: { days: 3, nights: 2 }, priceFrom: 16900, childRate: 0.8, groupSize: 'Join-in, up to 12 travelers',
       images: ['1551918120-9739cb430c6d', '1518509562904-e7ef99cdcc86', '1530053969600-caed2596d242', '1551244072-5d12893278ab'],
       summary: 'Kayangan Lake, Twin Lagoon, the Skeleton Wreck snorkel and a soak in Maquinit Hot Springs on the way back.',
       highlights: ['Kayangan Lake viewpoint', 'Twin Lagoon swim-through', 'Skeleton Wreck snorkel', 'Maquinit Hot Springs', 'Mt Tapyas sunset'],
@@ -724,7 +724,7 @@ SEZ|Mahé|Seychelles|Seychelles International`.trim().split('\n').map(r => { con
 
   /* ---------- Travel Cart catalogue ----------
      What a traveler can add to the Travel Cart besides packages. Every price is
-     optional: leave `fee` null and the item shows "Price on request", quoted by a
+     optional: leave `fee` null and the item shows "To be quoted" by a
      consultant. Fees shown are SAMPLE DATA. */
   DS.cartCatalog = {
     kinds: {
@@ -781,7 +781,7 @@ SEZ|Mahé|Seychelles|Seychelles International`.trim().split('\n').map(r => { con
   };
 
   /* ---------- Lookup helpers ---------- */
-  /* Prices are optional: a package with priceFrom null is shown as "Price on request" */
+  /* Every package is priced; this guards against a missing or zero price in the data */
   DS.hasPrice = p => !!p && typeof p.priceFrom === 'number' && p.priceFrom > 0;
   /* Dates are ISO strings (YYYY-MM-DD) and handled at midday UTC so time zones never shift a day */
   DS.addDays = (iso, n) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

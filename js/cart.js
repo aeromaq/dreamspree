@@ -2,8 +2,8 @@
    Dreamspree — Travel Cart (shared on every page)
    An e-commerce style cart for a consultant-led agency: travelers add packages,
    visa assistance, flights, hotels, transport, cruises and insurance, then send
-   one quotation request. Prices are optional: items without a price read
-   "Price on request" and are quoted by a consultant.
+   one quotation request. Every package has a sample price; services without a
+   sample fee, custom dates and group bookings read "To be quoted" by a consultant.
    Frontend-only: the cart lives in this browser's localStorage. Nothing is
    reserved, transmitted or charged.
    ========================================================================== */
@@ -44,7 +44,7 @@
   const hotelDates = d => { const inD = d.depart || d.checkin, outD = d.ret || (d.checkin && d.nights ? DS.addDays(d.checkin, +d.nights) : ''); return { inD, outD, n: inD && outD ? DS.daysBetween(inD, outD) : +d.nights || 0 }; };
   function describe(it) {
     const d = it.d || {}, { a, c } = pax(d), kind = C.kinds[it.kind];
-    const out = { kind: it.kind, kindLabel: kind.label, icon: kind.icon, image: '', href: '', lines: [], price: null, note: 'Price on request', paxText: DS.paxLabel(a, c, NOUN[it.kind], undefined, d.group === '1' || d.group === true) };
+    const out = { kind: it.kind, kindLabel: kind.label, icon: kind.icon, image: '', href: '', lines: [], price: null, note: 'Quoted by your consultant', paxText: DS.paxLabel(a, c, NOUN[it.kind], undefined, d.group === '1' || d.group === true) };
     const group = d.group === '1' || d.group === true;
     const whenLine = fallback => DS.whenText(d, { placeholder: fallback });
     switch (it.kind) {
@@ -56,7 +56,7 @@
         const len = custom && d.date && ret ? `${DS.daysBetween(d.date, ret) + 1} days, ${DS.daysBetween(d.date, ret)} nights` : `${p.duration.days} days, ${p.duration.nights} nights`;
         out.lines = [[ 'calendar', d.date ? `${custom ? 'Your dates: ' : ''}${DS.fmtRange(d.date, ret)}` : d.month ? `Around ${DS.fmtMonth(d.month)}` : 'Departure date to confirm' ], [ 'clock', len ], [ 'users', out.paxText ]];
         if (group) out.note = 'Group rates are quoted by your consultant';
-        else if (DS.hasPrice(p) && !custom) { out.price = a * p.priceFrom + c * p.priceFrom * p.childRate; out.note = `${a} × ${fmtPHP(p.priceFrom)}${c ? ` + ${c} × ${fmtPHP(p.priceFrom * p.childRate)}` : ''} · sample`; }
+        else if (!custom) { out.price = a * p.priceFrom + c * p.priceFrom * p.childRate; out.note = `${a} × ${fmtPHP(p.priceFrom)}${c ? ` + ${c} × ${fmtPHP(p.priceFrom * p.childRate)}` : ''} · sample`; }
         else if (custom) out.note = 'Custom dates are quoted by your consultant';
         out.start = d.date || (d.month ? d.month + '-01' : '');
         break;
@@ -247,7 +247,7 @@
     body.innerHTML = `<ul class="mini-list">${list.map((it, i) => { const x = describe(it); return `<li class="mini-item ${highlightLast && i === list.length - 1 ? 'is-new' : ''}">
         <div class="mini-item__media">${itemMedia(x)}</div>
         <div class="mini-item__info"><span class="mini-item__kind">${esc(x.kindLabel)}</span><strong>${x.href ? `<a href="${x.href}">${esc(x.title)}</a>` : esc(x.title)}</strong><span>${esc((x.lines.find(l => l[0] === 'calendar') || x.lines[0])[1])} · ${esc(x.paxText)}</span></div>
-        <div class="mini-item__side"><span class="${x.price != null ? 'price' : 'price price--request'}">${x.price != null ? fmtPHP(x.price) : 'On request'}</span><button type="button" class="btn btn--link btn--sm" data-mini-remove="${it.uid}" aria-label="Remove ${esc(x.title)}">Remove</button></div></li>`; }).join('')}</ul>
+        <div class="mini-item__side"><span class="${x.price != null ? 'price' : 'price price--request'}">${x.price != null ? fmtPHP(x.price) : 'To be quoted'}</span><button type="button" class="btn btn--link btn--sm" data-mini-remove="${it.uid}" aria-label="Remove ${esc(x.title)}">Remove</button></div></li>`; }).join('')}</ul>
       <div class="cart-quick"><span class="field__label">Add to this trip</span>${quickAdd()}</div>`;
     foot.innerHTML = `${summaryRows(t)}
       <div class="cart-drawer__ctas"><a class="btn btn--ghost" href="cart.html">View cart</a><a class="btn btn--primary" href="cart.html#checkout">Request quotation ${DS.icon('arrowRight', 'arrow')}</a></div>`;
@@ -260,8 +260,8 @@
   function summaryRows(t) {
     return `<div class="cart-totals">
       ${t.pricedCount ? `<div><span>Priced items (${t.pricedCount})</span><strong>${fmtPHP(t.subtotal)}</strong></div>` : ''}
-      ${t.requestCount ? `<div><span>Priced on request (${t.requestCount})</span><strong class="muted">Quoted by consultant</strong></div>` : ''}
-      <div class="cart-totals__total"><span>Estimated total${t.requestCount && t.pricedCount ? ' so far' : ''}</span><strong>${t.pricedCount ? fmtPHP(t.subtotal) : 'On request'}</strong></div>
+      ${t.requestCount ? `<div><span>To be quoted (${t.requestCount})</span><strong class="muted">Quoted by consultant</strong></div>` : ''}
+      <div class="cart-totals__total"><span>Estimated total${t.requestCount && t.pricedCount ? ' so far' : ''}</span><strong>${t.pricedCount ? fmtPHP(t.subtotal) : 'To be quoted'}</strong></div>
       <p>${DS.icon('info')}<span>Sample prices. Your consultant confirms every price in one written quotation. Nothing is reserved or charged.</span></p></div>`;
   }
   DS.cart.summaryRows = summaryRows;
@@ -317,7 +317,7 @@
         return `<div class="field--full">${DS.departureList(p, { date: v.date, ret: v.ret, custom: v.custom }, { name: 'cf-dep' })}</div>` + P('Travelers');
       }
       case 'visa':
-        return fSel('cf-country', 'Visa for', 'country', C.visa.map(x => `<option value="${x.id}" ${v.country === x.id ? 'selected' : ''}>${esc(x.name)}${x.fee ? ` · ${fmtPHP(x.fee)} each` : ' · on request'}</option>`).join(''), 'passport') +
+        return fSel('cf-country', 'Visa for', 'country', C.visa.map(x => `<option value="${x.id}" ${v.country === x.id ? 'selected' : ''}>${esc(x.name)}${x.fee ? ` · ${fmtPHP(x.fee)} each` : ' · fee quoted'}</option>`).join(''), 'passport') +
           W({ label: 'Travel dates', modes: ['dates', 'month'], retOptional: true, datesHelp: 'Not sure yet? Leave the dates empty and decide with your consultant.' }) + P('Applicants');
       case 'flight': {
         const one = v.trip === 'oneway';
