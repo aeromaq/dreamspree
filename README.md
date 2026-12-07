@@ -8,7 +8,7 @@ Positioning: *“Dreamspree stands behind your whole trip.”* Premium assurance
 
 ## Run it locally
 
-Requires Node.js 20.9 or newer (22 recommended).
+Requires Node.js 22 (pinned in `package.json` `engines`, which Vercel also uses).
 
 ```bash
 npm ci
