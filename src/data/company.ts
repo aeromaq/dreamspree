@@ -10,4 +10,6 @@ export const SERVICE_LABELS: Record<string, string> = {
 
 export const CONTACT_CHANNELS = ['Viber', 'WhatsApp', 'Messenger', 'Phone call', 'Email'];
 
-export const PROTOTYPE_CONSENT = 'I understand this is a prototype demonstration. No information is sent or stored. (In the live site this would link to the privacy notice.)';
+export const CONSENT = 'I agree that Dreamspree may use these details to contact me about this request.';
+/** Under the send button of every form. */
+export const PRIVACY_NOTE = 'Your details are emailed to our consultant team and used only to reply to you.';
