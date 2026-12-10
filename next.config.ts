@@ -1,5 +1,9 @@
 import type { NextConfig } from 'next';
 
+/** Addresses the CMS editor is opened at (space-separated). Its Preview panel frames /preview. */
+const CMS_ADMIN_ORIGINS = process.env.CMS_ADMIN_ORIGINS
+  || 'https://api-three-delta-79.vercel.app https://dreamspree-cms.vercel.app https://api-dreamspree-travel.vercel.app';
+
 /** Old static-demo URLs (index.html, package.html?id=…) keep working after the move to clean routes. */
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -32,10 +36,13 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      // No other site may show these pages in a frame…
+      { source: '/:path((?!preview$).*)', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      // …except the CMS editor, whose Preview panel shows /preview
+      { source: '/preview', headers: [{ key: 'Content-Security-Policy', value: `frame-ancestors 'self' ${CMS_ADMIN_ORIGINS}` }] },
     ];
   },
 };

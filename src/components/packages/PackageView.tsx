@@ -56,8 +56,9 @@ export function PackageViewWithQuery({ id }: { id: string }) {
   return <PackageView id={id} query={q} />;
 }
 
-export function PackageView({ id, query }: { id: string; query: Query }) {
-  const p = getPackage(id) as TravelPackage;
+/** `pkg` shows a package that is not in the published catalogue (the admin's Preview). */
+export function PackageView({ id, query, pkg }: { id: string; query: Query; pkg?: TravelPackage }) {
+  const p = (pkg ?? getPackage(id)) as TravelPackage;
   const dest = getDestination(p.destinationId)!;
   const today = useToday();
   const deps = departuresFor(p, today);

@@ -935,3 +935,11 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .section--sand + .section--sand.section--tight,
 .section--alt + .section--alt.section--tight,
 .section--dark + .section--dark.section--tight { padding-top: var(--s-8); }
+
+/* The admin's Preview: a strip above the page so nobody mistakes it for the live site */
+.preview-bar {
+  background: var(--color-warning-light); color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-warning-border);
+  padding: var(--s-2) var(--s-4); font-size: var(--fs-sm); text-align: center;
+}
+.preview-bar strong { color: var(--color-warning); margin-right: var(--s-2); text-transform: uppercase; letter-spacing: 0.06em; }
