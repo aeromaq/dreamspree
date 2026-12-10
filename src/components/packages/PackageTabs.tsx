@@ -60,7 +60,7 @@ export function PackageTabs({ p, dest }: { p: TravelPackage; dest: Destination }
       <section className="tab-panel prose" {...panelProps(3)}>
         <h2>Travel preparation</h2>
         {needsVisa ? (
-          <div className="notice" style={{ marginBottom: '1.25rem' }}><Icon name="passport" /><div><strong>Visa required for Philippine passport holders.</strong> {p.visaNote} <Link href={`/visa?dest=${p.destinationId === 'south-korea' ? 'korea' : p.destinationId}`}>Run the Visa Readiness Checker</Link> for an illustrative document list.</div></div>
+          <div className="notice" style={{ marginBottom: '1.25rem' }}><Icon name="passport" /><div><strong>Visa required for Philippine passport holders.</strong> {p.visaNote} <Link href={`/visa?dest=${p.destinationId === 'south-korea' ? 'korea' : p.destinationId}`}>Run the Visa Readiness Checker</Link> for a document checklist.</div></div>
         ) : (
           <div className="notice" style={{ marginBottom: '1.25rem' }}><Icon name="info" /><div>{p.visaNote}</div></div>
         )}
