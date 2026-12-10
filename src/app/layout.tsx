@@ -9,9 +9,11 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ActionsProvider } from '@/components/providers/ActionsProvider';
 import { CartProvider } from '@/components/providers/CartProvider';
+import { ContentProvider } from '@/components/providers/ContentProvider';
 import { ModalHost, ModalProvider } from '@/components/providers/ModalProvider';
 import { TodayProvider } from '@/components/providers/TodayProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
+import { getSiteContent } from '@/lib/cms/content';
 import { todayISO } from '@/lib/dates';
 import '@/styles/styles.css';
 import '@/styles/components.css';
@@ -35,7 +37,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#14301C' };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const content = await getSiteContent();
   return (
     // data-scroll-behavior: the CSS uses smooth scrolling for in-page links; this tells
     // Next.js to switch it off during route changes so each new page starts at the top
@@ -43,24 +46,26 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={manrope.variable} data-scroll-behavior="smooth">
       <body className="page">
         <a className="skip-link" href="#main">Skip to content</a>
-        <TodayProvider today={todayISO()}>
-          <ToastProvider>
-            <CartProvider>
-              <ModalProvider>
-                <ActionsProvider>
-                  <SiteHeader />
-                  <main id="main">{children}</main>
-                  <SiteFooter />
-                  <CartDrawer />
-                  <ModalHost />
-                  <PageMotion />
-                  <SameRouteScroll />
-                  <ScrollRestore />
-                </ActionsProvider>
-              </ModalProvider>
-            </CartProvider>
-          </ToastProvider>
-        </TodayProvider>
+        <ContentProvider content={content}>
+          <TodayProvider today={todayISO()}>
+            <ToastProvider>
+              <CartProvider>
+                <ModalProvider>
+                  <ActionsProvider>
+                    <SiteHeader />
+                    <main id="main">{children}</main>
+                    <SiteFooter />
+                    <CartDrawer />
+                    <ModalHost />
+                    <PageMotion />
+                    <SameRouteScroll />
+                    <ScrollRestore />
+                  </ActionsProvider>
+                </ModalProvider>
+              </CartProvider>
+            </ToastProvider>
+          </TodayProvider>
+        </ContentProvider>
       </body>
     </html>
   );

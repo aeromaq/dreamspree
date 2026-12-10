@@ -1,10 +1,24 @@
-/* Domain types for the Dreamspree mock data. They mirror what the Wagtail API
-   will return later, so components can switch from mock data to the CMS without
-   changing their props. */
+/* Domain types for the website. Content (destinations, packages, guides, visa
+   checklists, company details, menus and page layouts) comes from the Wagtail CMS
+   API and is mapped to these shapes in src/lib/cms/map.ts. */
 
 export type TripType = 'international' | 'domestic';
 export type VisaStatus = 'required' | 'visa-free' | 'check' | 'none';
 export type IconName = keyof typeof import('@/components/ui/icon-paths').ICON_PATHS;
+
+/** A CMS photo: the same picture at several widths, so the browser picks the right one. */
+export interface Photo {
+  src: string;
+  srcSet: { src: string; width: number }[];
+  width: number;
+  height: number;
+  alt: string;
+  /** Focal point in percent, set by staff in the CMS. */
+  focus?: { x: number; y: number } | null;
+}
+
+/** A CMS photo, or an Unsplash photo id for the few built-in pictures. */
+export type ImageRef = Photo | string;
 
 export interface Company {
   name: string;
@@ -14,6 +28,18 @@ export interface Company {
   address: string;
   hours: string;
   facebook: string;
+  footerBlurb: string;
+  footerNote: string;
+}
+
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export interface Navigation {
+  header: NavLink[];
+  footer: { title: string; links: NavLink[] }[];
 }
 
 export type ServiceId = 'tours' | 'visa' | 'flights' | 'hotels' | 'transport' | 'cruises' | 'insurance' | 'corporate';
@@ -23,7 +49,7 @@ export interface Service {
   name: string;
   short: string;
   icon: IconName;
-  image: string;
+  image: ImageRef;
   blurb: string;
   flow: 'packages' | 'visa' | 'enquiry';
 }
@@ -37,7 +63,7 @@ export interface Destination {
   region: string;
   tagline: string;
   blurb: string;
-  image: string;
+  image: ImageRef;
   visa: VisaStatus;
   bestTime: string;
 }
@@ -79,7 +105,7 @@ export interface TravelPackage {
   priceFrom: number;
   childRate: number;
   groupSize: string;
-  images: string[];
+  images: ImageRef[];
   summary: string;
   highlights: string[];
   inclusions: string[];
@@ -93,16 +119,23 @@ export interface TravelPackage {
   visaNote: string;
 }
 
+/** A piece of a guide's body, as edited in the CMS. */
+export type StoryBlock =
+  | { type: 'text'; html: string }
+  | { type: 'image'; image: Photo }
+  | { type: 'quote'; quote: string; attribution: string }
+  | { type: 'notice'; tone: 'info' | 'warn'; title: string; text: string }
+  | { type: 'related_packages'; ids: string[] };
+
 export interface Story {
   id: string;
   category: string;
   title: string;
   excerpt: string;
-  image: string;
+  image: ImageRef;
   readTime: string;
   date: string;
-  /** Trusted, hand-written editorial HTML from the mock data (later: CMS rich text). */
-  body: string;
+  body: StoryBlock[];
 }
 
 export interface VisaAnswers {
@@ -116,11 +149,16 @@ export interface VisaAnswers {
   sponsored: boolean;
 }
 
+/** When a checklist item applies; staff pick one of these in the CMS. */
+export type VisaRule =
+  | 'always' | 'first_time' | 'married' | 'minors' | 'sponsored' | 'employed' | 'self_employed'
+  | 'student' | 'retired' | 'unemployed' | 'not_student' | 'family' | 'business';
+
 export interface VisaChecklistItem {
   id: string;
   label: string;
   why: string;
-  cond?: (a: VisaAnswers) => boolean;
+  showWhen: VisaRule;
   review?: boolean;
 }
 
@@ -134,18 +172,18 @@ export interface VisaCategory {
 export interface VisaDestination {
   id: string;
   name: string;
-  image: string;
+  image: ImageRef;
   note: string;
   processing: string;
   validity: string;
   categories: VisaCategory[];
 }
 
-export interface VisaData {
+/** The checker's fixed questions; the destinations and their checklists come from the CMS. */
+export interface VisaQuestions {
   purposes: { id: string; label: string; hint: string }[];
   employment: { id: string; label: string }[];
   nationalities: string[];
-  destinations: VisaDestination[];
 }
 
 export interface EnquiryPrefill {
@@ -159,20 +197,6 @@ export interface EnquiryPrefill {
   date?: string;
   /** Rows shown in the summary box above the form. */
   summary?: { label: string; value: string; total?: boolean }[];
-}
-
-export interface Campaign {
-  id: string;
-  label: string;
-  eyebrow: string;
-  title: string;
-  accent: string;
-  lede: string;
-  image: string;
-  alt: string;
-  priceFrom?: number;
-  primary: { label: string; href: string };
-  secondary?: { label: string; href?: string; enquiry?: EnquiryPrefill };
 }
 
 export interface Airport {

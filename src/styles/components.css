@@ -926,3 +926,12 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   .lb__thumb { width: 64px; }
   .lb__caption { font-size: var(--fs-xs); }
 }
+
+/* CMS sections: a tight section that continues the colour of the one above joins it
+   (e.g. the Visa page's highlights, country chips and notice read as one band). */
+.section--sand:has(+ .section--sand.section--tight),
+.section--alt:has(+ .section--alt.section--tight),
+.section--dark:has(+ .section--dark.section--tight) { padding-bottom: 0; }
+.section--sand + .section--sand.section--tight,
+.section--alt + .section--alt.section--tight,
+.section--dark + .section--dark.section--tight { padding-top: var(--s-8); }
