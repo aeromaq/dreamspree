@@ -1,8 +1,8 @@
 'use client';
 /* Travel Cart page. Three steps like an online checkout:
    1 Your cart → 2 Your details → 3 Request sent.
-   The "checkout" sends a quotation request, not a payment, and in this prototype
-   nothing is transmitted or stored: the form only shows a confirmation. */
+   The "checkout" emails a quotation request to the consultant team through
+   the API. It is not a payment and nothing is reserved or stored. */
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Field } from '@/components/forms/Field';
@@ -14,7 +14,9 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { Icon } from '@/components/ui/Icon';
 import { Skeletons } from '@/components/ui/Skeletons';
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { CONTACT_CHANNELS, PROTOTYPE_CONSENT } from '@/data/company';
+import { CONSENT, CONTACT_CHANNELS, PRIVACY_NOTE } from '@/data/company';
+import { sendForm } from '@/lib/forms';
+import { Honeypot } from '@/components/forms/Honeypot';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { getDestination, getPackage } from '@/lib/catalog';
 import { describe, isGroup, NOUN, paxOf } from '@/lib/cart/describe';
@@ -28,7 +30,7 @@ import { CartMedia } from './CartMedia';
 import { CartSummaryRows } from './CartSummaryRows';
 
 type Step = 'cart' | 'checkout' | 'done';
-interface Sent { name: string; contact: string; ref: string; totals: CartTotals }
+interface Sent { name: string; contact: string; email: string; copied: boolean; ref: string; totals: CartTotals }
 
 
 const ORDER: CartKind[] = ['package', 'custom', 'visa', 'flight', 'hotel', 'transport', 'insurance', 'cruise'];
@@ -100,7 +102,7 @@ export function TravelCart() {
         <div className="container">
           <div className="demo-banner" style={{ marginBottom: '1rem' }}>
             <Icon name="info" />
-            <span>Your cart is stored only in this browser. Nothing is reserved, sent or charged.</span>
+            <span>Your cart is saved in this browser until you send it to a consultant. Nothing is reserved or charged.</span>
           </div>
           <div ref={root}>
             {!hydrated ? (
@@ -310,15 +312,32 @@ function Checkout({ totals, onBack, onSent }: { totals: CartTotals; onBack: () =
   const { store } = useCart();
   const [v, setV] = useState({ name: '', email: '', phone: '', contact: CONTACT_CHANNELS[0], budget: '', flex: FLEX[0], notes: '', consent: false });
   const { errors, validate, clear } = useFieldErrors<CoKey>(CO_IDS);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [hp, setHp] = useState('');
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => { setV(s => ({ ...s, [k]: val })); if (k in CO_IDS) clear(k as CoKey); };
 
   useEffect(() => { const t = setTimeout(() => document.getElementById(CO_IDS.name)?.focus(), 50); return () => clearTimeout(t); }, []);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (sending) return;
     if (!validate(v, { name: { required: true }, email: { required: true, email: true }, phone: { required: true, tel: true }, consent: { checked: true } })) return;
-    // Nothing is sent anywhere: keep a snapshot for the confirmation, then empty the cart like an order
-    onSent({ name: v.name.trim().split(' ')[0], contact: v.contact, ref: 'DSQ-DEMO-' + Math.floor(10000 + Math.random() * 89999), totals });
+    setSending(true);
+    setError('');
+    const res = await sendForm('quotation', {
+      name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), contact: v.contact, consent: v.consent,
+      budget: v.budget, flexibility: v.flex, notes: v.notes.trim(), subtotal: totals.subtotal, website: hp,
+      items: totals.items.slice(0, 30).map(i => ({
+        kind: i.kind, kind_label: i.kindLabel.slice(0, 80), title: i.title.slice(0, 200),
+        lines: i.lines.map(l => l[1]).filter(Boolean).slice(0, 12).map(t => t.slice(0, 300)),
+        price: i.price, note: (i.note || '').slice(0, 160), href: i.href ? window.location.origin + i.href : '',
+      })),
+    });
+    setSending(false);
+    if (!res.ok) { setError(res.message); return; }
+    // Sent: keep a snapshot for the confirmation, then empty the cart like an order
+    onSent({ name: v.name.trim().split(' ')[0], contact: v.contact, email: v.email.trim(), copied: res.confirmationSent, ref: res.reference, totals });
     store.clear();
   };
 
@@ -330,15 +349,15 @@ function Checkout({ totals, onBack, onSent }: { totals: CartTotals; onBack: () =
           <p className="muted">A consultant reviews every item, confirms availability and sends one written quotation. No payment is taken.</p>
           <div className="form-grid">
             <Field id={CO_IDS.name} label="Full name" error={errors.name || ''}>
-              <input className="input" id={CO_IDS.name} name="name" autoComplete="name" required placeholder="Juan dela Cruz"
+              <input className="input" id={CO_IDS.name} name="name" autoComplete="name" required maxLength={120} placeholder="Juan dela Cruz"
                 value={v.name} onChange={e => set('name', e.target.value)} aria-invalid={errors.name ? true : undefined} />
             </Field>
             <Field id={CO_IDS.email} label="Email" error={errors.email || ''}>
-              <input className="input" id={CO_IDS.email} name="email" type="email" autoComplete="email" required placeholder="you@example.com"
+              <input className="input" id={CO_IDS.email} name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"
                 value={v.email} onChange={e => set('email', e.target.value)} aria-invalid={errors.email ? true : undefined} />
             </Field>
             <Field id={CO_IDS.phone} label="Mobile number" error={errors.phone || ''}>
-              <input className="input" id={CO_IDS.phone} name="phone" type="tel" autoComplete="tel" required placeholder="+63 9XX XXX XXXX"
+              <input className="input" id={CO_IDS.phone} name="phone" type="tel" autoComplete="tel" required maxLength={40} placeholder="+63 9XX XXX XXXX"
                 value={v.phone} onChange={e => set('phone', e.target.value)} aria-invalid={errors.phone ? true : undefined} />
             </Field>
             <Field id="co-contact" label="Preferred contact">
@@ -358,19 +377,24 @@ function Checkout({ totals, onBack, onSent }: { totals: CartTotals; onBack: () =
               </select>
             </Field>
             <Field id="co-notes" label="Anything else your consultant should know?" full>
-              <textarea className="textarea" id="co-notes" name="notes" placeholder="Room preferences, ages of children, special occasions, dietary needs…"
+              <textarea className="textarea" id="co-notes" name="notes" maxLength={4000} placeholder="Room preferences, ages of children, special occasions, dietary needs…"
                 value={v.notes} onChange={e => set('notes', e.target.value)} />
             </Field>
             <Field full error={errors.consent || ''}>
               <label className="checkbox">
                 <input type="checkbox" id={CO_IDS.consent} name="consent" required checked={v.consent} onChange={e => set('consent', e.target.checked)} />
-                <span>{PROTOTYPE_CONSENT}</span>
+                <span>{CONSENT}</span>
               </label>
             </Field>
           </div>
+          <Honeypot value={hp} onChange={setHp} />
+          {error ? <p className="form-error" role="alert"><Icon name="info" /><span>{error}</span></p> : null}
+          <p className="small muted" style={{ marginTop: '1rem' }}>{PRIVACY_NOTE}</p>
           <div className="checkout__foot">
             <button type="button" className="btn btn--ghost" onClick={onBack}><Icon name="chevronLeft" /> Back to cart</button>
-            <button type="submit" className="btn btn--primary btn--lg">Send quotation request <Icon name="arrowRight" className="arrow" /></button>
+            <button type="submit" className="btn btn--primary btn--lg" disabled={sending} aria-busy={sending || undefined}>
+              {sending ? 'Sending…' : <>Send quotation request <Icon name="arrowRight" className="arrow" /></>}
+            </button>
           </div>
         </form>
       </div>
@@ -390,11 +414,11 @@ function Done({ sent }: { sent: Sent }) {
       <h2>Thanks, {sent.name}. Your quotation request is in.</h2>
       <p className="muted">Reference <strong>{sent.ref}</strong> · {plural(t.items.length, 'item')}{t.requestCount ? `, ${t.requestCount} to be quoted` : ''}</p>
       <ol className="cart-done__next">
-        <li><strong>Within one business day</strong><span>A consultant reviews every item and contacts you on {sent.contact}.</span></li>
+        <li><strong>A consultant reviews your request</strong><span>They check every item and contact you on {sent.contact}.</span></li>
         <li><strong>Your written quotation</strong><span>Prices for every item, including the ones still to be quoted, with what is and is not included.</span></li>
         <li><strong>You decide</strong><span>Accept, change or ask questions. Nothing is booked or charged until you confirm.</span></li>
       </ol>
-      <div className="demo-banner"><Icon name="info" /><span>Prototype only: nothing was transmitted or stored. In production this would create a quotation request for the consultant team.</span></div>
+      {sent.copied ? <p className="muted">We have emailed a copy of your request to <strong>{sent.email}</strong>.</p> : null}
       <div className="cluster" style={{ justifyContent: 'center' }}>
         <Link className="btn btn--primary" href="/">Back to home</Link>
         <Link className="btn btn--ghost" href="/explore">Browse more packages</Link>
