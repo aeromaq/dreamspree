@@ -44,3 +44,25 @@ export async function cmsPageAt<T extends ApiPage>(path: string): Promise<T | nu
     throw e;
   }
 }
+
+/** A page as it is being edited in the admin (Preview button). Never cached; null when the link is invalid or expired. */
+export async function cmsPreview<T extends ApiPage>(contentType: string, token: string): Promise<T | null> {
+  const qs = new URLSearchParams({ content_type: contentType, token, fields: '*' });
+  const res = await fetch(`${CMS_API_URL}/api/v1/cms/page_preview/?${qs}`, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new Error(`CMS preview request failed (${res.status})`);
+  return res.json() as Promise<T>;
+}
+
+/** Asks the CMS whether a refresh request (sent by the CMS after a publish) is genuine. */
+export async function cmsRefreshIsGenuine(token: string): Promise<boolean> {
+  const res = await fetch(`${CMS_API_URL}/api/v1/content/refresh-check/?${new URLSearchParams({ token })}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+  });
+  return res.ok;
+}
