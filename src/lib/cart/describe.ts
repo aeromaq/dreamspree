@@ -61,7 +61,7 @@ export function describe(it: CartItem): CartDescription {
       if (group) out.note = 'Group rates are quoted by your consultant';
       else if (!custom) {
         out.price = a * p.priceFrom + c * p.priceFrom * p.childRate;
-        out.note = `${a} × ${fmtPHP(p.priceFrom)}${c ? ` + ${c} × ${fmtPHP(p.priceFrom * p.childRate)}` : ''} · sample`;
+        out.note = `${a} × ${fmtPHP(p.priceFrom)}${c ? ` + ${c} × ${fmtPHP(p.priceFrom * p.childRate)}` : ''}`;
       } else out.note = 'Custom dates are quoted by your consultant';
       out.start = date || (d.month ? d.month + '-01' : '');
       break;
@@ -73,7 +73,7 @@ export function describe(it: CartItem): CartDescription {
         ? `Traveling ${whenLine('')}`.replace('return open', d.retopen ? 'return not decided' : 'return open')
         : 'Travel dates not decided yet';
       out.lines = [['calendar', t], ['users', out.paxText], ['check', 'Checklist, appointment booking and document review']];
-      if (v.fee) { out.price = v.fee * (a + c); out.note = `${a + c} × ${fmtPHP(v.fee)} service fee · sample`; }
+      if (v.fee) { out.price = v.fee * (a + c); out.note = `${a + c} × ${fmtPHP(v.fee)} service fee`; }
       out.start = s(d.depart) || (d.month ? d.month + '-01' : '');
       break;
     }

@@ -446,7 +446,7 @@ function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFligh
         </>
       );
       cta = <button type="submit" className="btn btn--primary btn--lg search-form__submit"><Icon name="search" /> Search packages</button>;
-      foot = <>{hint('sparkles', 'Pick a destination and the dates follow its departures. Prices are sample data.')}<Alt onClick={gotoCustom} icon="sparkles" strong="No package fits?" text="Build a custom trip" /></>;
+      foot = <>{hint('sparkles', 'Pick a destination and the dates follow its departures.')}<Alt onClick={gotoCustom} icon="sparkles" strong="No package fits?" text="Build a custom trip" /></>;
       break;
     case 'custom':
       top = <InclPicker ref={inclRef} compact legend="What should we include?" value={incl} onChange={setIncl} onSingle={onSingle} />;

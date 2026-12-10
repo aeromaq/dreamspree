@@ -32,7 +32,7 @@ export function StoryReader({ story: s }: { story: Story }) {
       {related.length ? (
         <>
           <hr className="divider" />
-          <h3>Related sample packages</h3>
+          <h3>Related packages</h3>
           <div className="grid grid--2">{related.map(p => <PackageCard key={p.id} p={p} />)}</div>
         </>
       ) : null}

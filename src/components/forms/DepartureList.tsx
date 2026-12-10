@@ -117,7 +117,7 @@ export const DepartureList = forwardRef<FieldHandle, Props>(function DepartureLi
         </div>
         <p className="dep-custom__note"><Icon name="sparkles" /><span>Your own dates make this a <strong>custom trip</strong>. Your consultant checks flights and hotels for those dates and quotes the price.</span></p>
       </div>
-      {p.validUntil ? <p className="dep-valid"><Icon name="clock" /><span>Valid for departures until <strong>{fmtDate(p.validUntil)}</strong> (sample)</span></p> : null}
+      {p.validUntil ? <p className="dep-valid"><Icon name="clock" /><span>Valid for departures until <strong>{fmtDate(p.validUntil)}</strong></span></p> : null}
     </fieldset>
   );
 });

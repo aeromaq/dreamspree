@@ -156,7 +156,7 @@ function DestinationStep({ dest, onChoose, onNext }: { dest: string; onChoose: (
       <div className="visa-step__head">
         <p className="eyebrow">Step 1 of 3</p>
         <h2 className="display">Where are you applying to go?</h2>
-        <p className="lede">The demo covers the three most requested visa routes for Filipino travelers. Other destinations go straight to a consultant.</p>
+        <p className="lede">The checker covers the three most requested visa routes for Filipino travelers. Other destinations go straight to a consultant.</p>
       </div>
       <div className="dest-choice" role="group" aria-label="Destination">
         {guides.map(d => (
@@ -326,12 +326,12 @@ function ChecklistStep({ d, answers: a, checked, onToggle, onBack, onRestart }: 
       </div>
       <div className="notice notice--warn" style={{ marginBottom: '1.5rem' }} data-step-item>
         <Icon name="alert" />
-        <div><strong>Illustrative demo checklist.</strong> Visa requirements change frequently and vary by applicant. Confirm current requirements with the relevant embassy or official visa centre and with your Dreamspree consultant before preparing documents.</div>
+        <div><strong>General guidance only.</strong> Visa requirements change frequently and vary by applicant. Confirm current requirements with the relevant embassy or official visa centre and with your Dreamspree consultant before preparing documents.</div>
       </div>
       <div className="visa-summary" style={{ marginBottom: '1.5rem' }} data-step-item>
         <div className="stat"><strong>{done}</strong><span>of <span>{all.length}</span> items prepared</span></div>
         <div className="stat"><strong>{review.length}</strong><span>items to review with a consultant</span></div>
-        <div className="stat"><strong style={{ fontSize: '1.05rem', lineHeight: 1.3 }}>{d.processing.split(';')[0]}</strong><span>typical processing (sample guidance)</span></div>
+        <div className="stat"><strong style={{ fontSize: '1.05rem', lineHeight: 1.3 }}>{d.processing.split(';')[0]}</strong><span>typical processing</span></div>
       </div>
       <div className="progress-head"><span>Preparation progress</span><span>{pct}%</span></div>
       <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Checklist progress">

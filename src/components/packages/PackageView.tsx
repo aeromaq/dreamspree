@@ -147,10 +147,10 @@ export function PackageView({ id, query, pkg }: { id: string; query: Query; pkg?
         { label: 'Package', value: p.title },
         { label: 'Departure', value: dateLabel() },
         { label: 'Travelers', value: who },
-        { label: noPrice ? 'Price' : 'Estimated total (sample)', value: noPrice ? 'Quoted by your consultant' : fmtPHP(total), total: true },
+        { label: noPrice ? 'Price' : 'Estimated total', value: noPrice ? 'Quoted by your consultant' : fmtPHP(total), total: true },
       ],
       title: 'Request a quotation for this package',
-      subtitle: 'A consultant checks availability and confirms the final price. Nothing is charged and no reservation is made on this prototype.',
+      subtitle: 'A consultant checks availability and confirms the final price. Nothing is charged and no reservation is made.',
       cta: 'Send quotation request',
       message: `Quotation request for “${p.title}”, departing ${dateLabel()}, ${who.toLowerCase()}.`,
     });
@@ -177,17 +177,16 @@ export function PackageView({ id, query, pkg }: { id: string; query: Query; pkg?
               <span className="badge badge--ocean">{p.category}</span>
               <span className="badge">{p.type === 'domestic' ? 'Domestic' : 'International'}</span>
               {visaBadge}
-              <span className="badge badge--demo">Sample package</span>
             </div>
             <h1 className="display">{p.title}</h1>
             <div className="pkg-head__meta">
               <span><Icon name="pin" />{placeLabel(p)}</span>
               <span><Icon name="clock" />{p.duration.days} days, {p.duration.nights} nights</span>
               <span><Icon name="users" />{p.groupSize}</span>
-              <span><Icon name="calendar" />{deps.length ? `Next sample departure ${fmtRange(deps[0].date, deps[0].ret)}` : 'Dates on request'}</span>
+              <span><Icon name="calendar" />{deps.length ? `Next departure ${fmtRange(deps[0].date, deps[0].ret)}` : 'Dates on request'}</span>
               {p.validUntil ? <span><Icon name="history" />Valid until {fmtDate(p.validUntil)}</span> : null}
             </div>
-            <div className="pkg-head__price"><span className="price">{fmtPHP(p.priceFrom)}</span><small>per person, from · sample price</small></div>
+            <div className="pkg-head__price"><span className="price">{fmtPHP(p.priceFrom)}</span><small>per person, from</small></div>
             <div className="cluster" style={{ gap: 5, marginTop: '.5rem' }}>
               {keyInclusions(p).map(i => <span key={i} className="badge badge--teal"><Icon name="check" />{i}</span>)}
             </div>
@@ -214,19 +213,18 @@ export function PackageView({ id, query, pkg }: { id: string; query: Query; pkg?
           <aside className="booking" id="booking" ref={panelRef} aria-label="Booking request panel">
             <div>
               <div className="booking__price"><span className="price">{fmtPHP(p.priceFrom)}</span><small>per person, from</small></div>
-              <span className="badge badge--demo">Illustrative sample price</span>
             </div>
             <div ref={depBox}><DepartureList ref={depRef} pkg={p} value={dep} onChange={setDep} name="bk-dep" /></div>
             <PaxPicker ref={paxRef} inline full={false} label="Travelers" value={pax} onChange={setPax}
-              childNote={`2 to 11 years · ${Math.round(p.childRate * 100)}% of adult rate (sample)`} />
+              childNote={`2 to 11 years · ${Math.round(p.childRate * 100)}% of adult rate`} />
             <div className="booking__total" aria-live="polite" hidden={noPrice}>
               <div><span>{pax.adults} adult{pax.adults > 1 ? 's' : ''} × {fmtPHP(p.priceFrom)}</span><span>{fmtPHP(aSub)}</span></div>
               <div hidden={!pax.children}><span>{pax.children} child{pax.children > 1 ? 'ren' : ''} × {fmtPHP(p.priceFrom * p.childRate)}</span><span>{fmtPHP(cSub)}</span></div>
               <div className="total"><span>Estimated total</span><span ref={totalRef} data-value={total}>{fmtPHP(total)}</span></div>
             </div>
-            <p className="booking__note" hidden={noPrice}><Icon name="info" /><span>Estimate only. Final pricing depends on dates, airfare and room configuration and is confirmed in writing by your consultant. No payment is taken on this prototype.</span></p>
+            <p className="booking__note" hidden={noPrice}><Icon name="info" /><span>Estimate only. Final pricing depends on dates, airfare and room configuration and is confirmed in writing by your consultant. No payment is taken on this website.</span></p>
             <p className="booking__note booking__note--request" hidden={!group || custom}><Icon name="users" /><span>Group booking: your consultant quotes group rates for your group size.</span></p>
-            <p className="booking__note booking__note--request" hidden={!custom}><Icon name="sparkles" /><span>Custom trip: the sample price applies to scheduled departures only. Your consultant quotes your dates.</span></p>
+            <p className="booking__note booking__note--request" hidden={!custom}><Icon name="sparkles" /><span>Custom trip: the price shown applies to scheduled departures only. Your consultant quotes your dates.</span></p>
             <button type="button" className="btn btn--primary btn--lg btn--block" onClick={addToCart}><Icon name={inCart ? 'bagCheck' : 'bagPlus'} /> <span>{inCart ? 'Update Travel Cart' : 'Add to Travel Cart'}</span></button>
             <p className="booking__incart" hidden={!inCart}><Icon name="bagCheck" /><span>In your Travel Cart. <button type="button" className="btn btn--link btn--sm" onClick={() => openDrawer()}>View cart</button></span></p>
             <button type="button" className="btn btn--ghost btn--block" onClick={requestBooking}>Request a quotation for this package only</button>
@@ -246,7 +244,7 @@ export function PackageView({ id, query, pkg }: { id: string; query: Query; pkg?
       <div className="mobile-bar" aria-label="Booking summary">
         <div>
           <span className={`price${noPrice ? ' price--request' : ''}`}>{custom ? 'Custom trip' : group ? 'Group rate' : fmtPHP(total)}</span>
-          <small>Sample total · <a href="#booking">change dates</a></small>
+          <small>Estimated total · <a href="#booking">change dates</a></small>
         </div>
         <button type="button" className="btn btn--primary" onClick={addToCart}><Icon name={inCart ? 'bagCheck' : 'bagPlus'} /> <span>{inCart ? 'Update Travel Cart' : 'Add to Travel Cart'}</span></button>
       </div>

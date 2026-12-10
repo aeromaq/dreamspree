@@ -46,7 +46,7 @@ export function PackageTabs({ p, dest }: { p: TravelPackage; dest: Destination }
             </AccordionItem>
           ))}
         </div>
-        <p className="small muted" style={{ marginTop: '1rem' }}>Sample itinerary. Sequence may change with flight times, weather and local conditions.</p>
+        <p className="small muted" style={{ marginTop: '1rem' }}>Sequence may change with flight times, weather and local conditions.</p>
       </section>
 
       <section className="tab-panel prose" {...panelProps(2)}>
