@@ -15,7 +15,7 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { Icon } from '@/components/ui/Icon';
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { getTransport } from '@/lib/catalog';
+import { getTransport, visaOptions } from '@/lib/catalog';
 import type { CartData, FlightLeg } from '@/lib/cart/types';
 import { fmtPHP } from '@/lib/format';
 import { motion } from '@/lib/motion';
@@ -139,7 +139,7 @@ export function MultiForm(props: MultiFormProps) {
         return x;
       }
       case 'visa': {
-        const x = { country: r.country || C.visa[0].id, depart: r.depart || '', ret: r.ret || '' };
+        const x = { country: r.country || visaOptions()[0].id, depart: r.depart || '', ret: r.ret || '' };
         if (x.depart && x.ret && x.ret < x.depart) return fail(r.key, 'ret', 'Exit date must be after entry.');
         return { ...x, when: x.depart ? 'dates' : '', retopen: x.depart && !x.ret ? '1' : '' } as MultiRow;
       }
@@ -215,8 +215,8 @@ export function MultiForm(props: MultiFormProps) {
       case 'visa':
         return <>
           <div className="field"><label className="field__label" htmlFor={`r-country-${r.key}`}>Visa for</label>
-            <select className="select" id={`r-country-${r.key}`} value={r.country || C.visa[0].id} onChange={e => setRow(r.key, { country: e.target.value })}>
-              {C.visa.map(x => <option key={x.id} value={x.id}>{x.name}{x.fee ? ` · ${fmtPHP(x.fee)} each` : ''}</option>)}
+            <select className="select" id={`r-country-${r.key}`} value={r.country || visaOptions()[0].id} onChange={e => setRow(r.key, { country: e.target.value })}>
+              {visaOptions().map(x => <option key={x.id} value={x.id}>{x.name}{x.fee ? ` · ${fmtPHP(x.fee)} each` : ''}</option>)}
             </select></div>
           {dateField(r, 'depart', 'Entry date (optional)')}
           {dateField(r, 'ret', 'Exit date (optional)', r.depart)}

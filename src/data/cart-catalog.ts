@@ -1,11 +1,11 @@
-/* Mock data ported verbatim from the static prototype (js/data.js).
-   ALL PRICES, DATES, SEATS AND POLICIES ARE ILLUSTRATIVE SAMPLE DATA. */
+/* Fixed Travel Cart options (kinds, airports, cabins, hotel classes, transport,
+   cruise and insurance choices). None of them carries a price: those items are
+   quoted by a consultant. Visa assistance choices and fees come from the Visa
+   checklists in the CMS (see visaOptions in src/lib/catalog.ts). */
 import type { CartCatalog } from '@/types';
 
 /* ---------- Travel Cart catalogue ----------
-   What a traveler can add to the Travel Cart besides packages. Every price is
-   optional: leave `fee` null and the item shows "To be quoted" by a
-   consultant. Fees shown are SAMPLE DATA. */
+   What a traveler can add to the Travel Cart besides packages. */
 export const cartCatalog: CartCatalog = {
   kinds: {
     package: { label: 'Package', icon: 'compass' },
@@ -33,12 +33,6 @@ export const cartCatalog: CartCatalog = {
     { id: 'meals', label: 'Meals', icon: 'tag' }
   ],
   travelStyles: ['Relaxed', 'Balanced', 'Packed itinerary'],
-  visa: [
-    { id: 'japan', name: 'Japan', fee: 2500, destinationId: 'japan' },
-    { id: 'korea', name: 'South Korea', fee: 2000, destinationId: 'south-korea' },
-    { id: 'schengen', name: 'Schengen (Europe)', fee: null },
-    { id: 'other', name: 'Another country', fee: null }
-  ],
   origins: [
     { id: 'MNL', name: 'Manila (MNL)' }, { id: 'CEB', name: 'Cebu (CEB)' }, { id: 'CRK', name: 'Clark (CRK)' }, { id: 'DVO', name: 'Davao (DVO)' }, { id: 'ILO', name: 'Iloilo (ILO)' }
   ],

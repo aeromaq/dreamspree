@@ -18,7 +18,7 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { Icon } from '@/components/ui/Icon';
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { getDestination, getPackage, getTransport } from '@/lib/catalog';
+import { getDestination, getPackage, getTransport, visaOptions } from '@/lib/catalog';
 import { NOUN } from '@/lib/cart/describe';
 import type { CartData } from '@/lib/cart/types';
 import { addDays } from '@/lib/dates';
@@ -74,7 +74,7 @@ export function CartForm({ kind, uid, values, replaceUid }: CartFormProps) {
   const pkg = kind === 'package' ? getPackage(item?.ref) : undefined;
 
   const [f, setF] = useState(() => ({
-    country: s(v.country) || C.visa[0].id,
+    country: s(v.country) || visaOptions()[0].id,
     trip: v.trip === 'oneway' ? 'oneway' : 'return',
     origin: s(v.origin) || 'MNL',
     to: asAirport(v.to),
@@ -171,7 +171,7 @@ export function CartForm({ kind, uid, values, replaceUid }: CartFormProps) {
     case 'visa':
       fields = <>
         <SelectField id="cf-country" label="Visa for" icon="passport" value={f.country} onChange={x => set('country', x)}
-          options={C.visa.map(x => ({ value: x.id, label: `${x.name}${x.fee ? ` · ${fmtPHP(x.fee)} each` : ' · fee quoted'}` }))} />
+          options={visaOptions().map(x => ({ value: x.id, label: `${x.name}${x.fee ? ` · ${fmtPHP(x.fee)} each` : ' · fee quoted'}` }))} />
         {W({ label: 'Travel dates', retOptional: true, datesHelp: 'Not sure yet? Leave the dates empty and decide with your consultant.' })}
         {P('Applicants')}
       </>;

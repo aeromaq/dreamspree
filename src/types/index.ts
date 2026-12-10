@@ -177,7 +177,14 @@ export interface VisaDestination {
   processing: string;
   validity: string;
   categories: VisaCategory[];
+  /** Visa assistance fee per traveler in PHP, or null for "To be quoted". */
+  fee: number | null;
+  /** Destination id whose packages suggest this visa in the Travel Cart ('' for none). */
+  destinationId: string;
 }
+
+/** A choice in the Travel Cart's visa assistance menu. */
+export interface VisaOption { id: string; name: string; fee: number | null; destinationId: string }
 
 /** The checker's fixed questions; the destinations and their checklists come from the CMS. */
 export interface VisaQuestions {
@@ -225,7 +232,6 @@ export interface CartCatalog {
   kinds: Record<CartKind, { label: string; icon: IconName; blurb?: string }>;
   customIncludes: { id: string; label: string; icon: IconName }[];
   travelStyles: string[];
-  visa: { id: string; name: string; fee: number | null; destinationId?: string }[];
   origins: { id: string; name: string }[];
   cabins: string[];
   hotelClass: string[];

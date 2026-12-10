@@ -2,7 +2,7 @@
 import { airports } from '@/data/places';
 import { cartCatalog } from '@/data/cart-catalog';
 import { siteContent } from '@/lib/content';
-import type { BookableDeparture, TravelPackage, VisaStatus } from '@/types';
+import type { BookableDeparture, TravelPackage, VisaOption, VisaStatus } from '@/types';
 import { addDays, todayISO } from './dates';
 
 /** Every package is priced; this guards against a missing or zero price in the data. */
@@ -20,6 +20,15 @@ export const getTransport = (v?: string) =>
   cartCatalog.transportServices.find(t => t.id === v || t.label === v || (t.legacy || []).includes(v || '')) || cartCatalog.transportServices[0];
 export const getPackage = (id?: string | null) => siteContent().packages.find(p => p.id === id);
 export const getDestination = (id?: string | null) => siteContent().destinations.find(d => d.id === id);
+/** Visa assistance choices: the published Visa checklists (fees set in the CMS), then "Another country". */
+const OTHER_VISA: VisaOption = { id: 'other', name: 'Another country', fee: null, destinationId: '' };
+export const visaOptions = (): VisaOption[] => [
+  ...siteContent().visa.filter(v => v.id !== OTHER_VISA.id).map(v => ({ id: v.id, name: v.name, fee: v.fee, destinationId: v.destinationId })),
+  OTHER_VISA,
+];
+/** A cart item's visa choice; one that is no longer published reads as "Another country". */
+export const getVisaOption = (id?: string | null) => visaOptions().find(v => v.id === id) || OTHER_VISA;
+export const visaForDestination = (destId?: string | null) => (destId ? visaOptions().find(v => v.destinationId === destId) : undefined);
 export const packagesFor = (destId: string) => siteContent().packages.filter(p => p.destinationId === destId);
 
 /** "Japan, Japan" reads badly: show the country once when destination and country match. */

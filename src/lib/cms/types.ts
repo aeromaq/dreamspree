@@ -58,6 +58,7 @@ export interface ApiStory extends ApiPage {
 
 export interface ApiVisaGuide {
   id: string; name: string; image: ApiImage | null; note: string; processing: string; validity: string;
+  fee: number | null; destination: string | null;
   categories: {
     key: string; name: string; icon: IconName;
     items: { key: string; label: string; why: string; show_when: VisaRule; review: boolean }[];

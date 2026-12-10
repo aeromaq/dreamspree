@@ -18,7 +18,7 @@ import { CONSENT, CONTACT_CHANNELS, PRIVACY_NOTE } from '@/data/company';
 import { sendForm } from '@/lib/forms';
 import { Honeypot } from '@/components/forms/Honeypot';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
-import { getDestination, getPackage } from '@/lib/catalog';
+import { getDestination, getPackage, visaForDestination } from '@/lib/catalog';
 import { describe, isGroup, NOUN, paxOf } from '@/lib/cart/describe';
 import { CART_CHECKOUT_EVENT } from '@/lib/cart/events';
 import type { CartItem, CartTotals } from '@/lib/cart/types';
@@ -233,7 +233,7 @@ function VisaSuggestions({ items }: { items: CartItem[] }) {
   const out = items.filter(i => i.kind === 'package').flatMap(i => {
     const p = getPackage(i.ref);
     const dest = getDestination(p?.destinationId);
-    const v = C.visa.find(x => x.destinationId === p?.destinationId);
+    const v = visaForDestination(p?.destinationId);
     if (!p || !dest || dest.visa !== 'required' || !v || items.some(j => j.kind === 'visa' && j.d.country === v.id)) return [];
     return [{ key: i.uid, p, v }];
   }).slice(0, 2);
