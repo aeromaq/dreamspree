@@ -41,7 +41,7 @@ export default async function PackagePage({ params }: { params: Params }) {
         <section className="section" aria-labelledby="related-title">
           <div className="container">
             <div className="section-head" data-reveal>
-              <div><p className="eyebrow">You might also like</p><h2 className="display" id="related-title">Similar <span className="em">sample packages</span></h2></div>
+              <div><p className="eyebrow">You might also like</p><h2 className="display" id="related-title">Similar <span className="em">packages</span></h2></div>
               <div className="section-head__actions"><Link className="btn btn--ghost" href="/explore">All packages</Link></div>
             </div>
             <div className="grid grid--3">{related.map(x => <PackageCard key={x.id} p={x} />)}</div>

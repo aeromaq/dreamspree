@@ -100,7 +100,7 @@ export function TravelCart() {
         <div className="container">
           <div className="demo-banner" style={{ marginBottom: '1rem' }}>
             <Icon name="info" />
-            <span>Prototype preview. Your cart is stored only in this browser. Nothing is reserved, sent or charged, and prices are illustrative sample data.</span>
+            <span>Your cart is stored only in this browser. Nothing is reserved, sent or charged.</span>
           </div>
           <div ref={root}>
             {!hydrated ? (

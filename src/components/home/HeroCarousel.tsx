@@ -36,7 +36,7 @@ function Slide({ s, first }: { s: HeroSlide; first: boolean }) {
           <h2 className="display hero__title">{s.title}{s.accent ? <> <span className="em">{s.accent}</span></> : null}</h2>
         )}
         {s.lede ? <p className="hero__lede" {...hero('lede')}>{s.lede}</p> : null}
-        {s.price_from ? <p className="hero__price">From <strong>{fmtPHP(s.price_from)}</strong> per person · sample price</p> : null}
+        {s.price_from ? <p className="hero__price">From <strong>{fmtPHP(s.price_from)}</strong> per person</p> : null}
         {s.buttons.length ? (
           <div className="hero__ctas" {...hero('ctas')}>
             {s.buttons.map((b, i) => <ActionButton key={`${b.label}-${i}`} a={b} />)}

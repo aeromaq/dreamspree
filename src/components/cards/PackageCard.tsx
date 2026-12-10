@@ -10,7 +10,7 @@ import { CartToggleButton } from './CartToggleButton';
 
 export function PriceBlock({ p }: { p: TravelPackage }) {
   return (
-    <div className="pkg-card__price"><small>From, per person</small><span className="price">{fmtPHP(p.priceFrom)} <em>sample</em></span></div>
+    <div className="pkg-card__price"><small>From, per person</small><span className="price">{fmtPHP(p.priceFrom)}</span></div>
   );
 }
 

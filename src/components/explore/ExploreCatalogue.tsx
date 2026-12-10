@@ -207,7 +207,7 @@ export function ExploreCatalogue({ query }: { query: ExploreQuery }) {
                 {CATEGORIES.map(c => <button key={c} type="button" className="chip" aria-pressed={categories.includes(c)} onClick={() => setCategories(x => toggle(x, c, !x.includes(c)))}>{c}</button>)}
               </div>
             </div>
-            <p className="small muted" style={{ margin: 0 }}>All packages are sample data for this prototype. Prices are illustrative, per person, in PHP. Custom dates and groups of 13 or more are quoted by a consultant.</p>
+            <p className="small muted" style={{ margin: 0 }}>Prices are per person, in PHP. Custom dates and groups of 13 or more are quoted by a consultant.</p>
           </aside>
 
           <div>
@@ -268,7 +268,7 @@ export function ExploreCatalogue({ query }: { query: ExploreQuery }) {
             </div>
             <div className="demo-banner" style={{ marginTop: '2rem' }}>
               <Icon name="info" />
-              <span>Prices, departures and availability on this page are illustrative sample data for the prototype. A consultant confirms real pricing on enquiry.</span>
+              <span>A consultant confirms final pricing and availability for your dates on enquiry.</span>
             </div>
           </div>
         </div>

@@ -125,7 +125,7 @@ export function EnquiryForm({ pre }: { pre: EnquiryPrefill }) {
         </Field>
       </div>
       <div className="cluster" style={{ marginTop: '1.5rem', justifyContent: 'space-between' }}>
-        <span className="small muted">A consultant replies within one business day (sample service promise).</span>
+        <span className="small muted">A consultant gets back to you on the channel you choose.</span>
         <button type="submit" className="btn btn--primary">{pre.cta || 'Send enquiry'} <Icon name="arrowRight" className="arrow" /></button>
       </div>
     </form>

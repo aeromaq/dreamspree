@@ -12,7 +12,7 @@ export function CartSummaryRows({ t }: { t: CartTotals }) {
         <span>Estimated total{t.requestCount && t.pricedCount ? ' so far' : ''}</span>
         <strong>{t.pricedCount ? fmtPHP(t.subtotal) : 'To be quoted'}</strong>
       </div>
-      <p><Icon name="info" /><span>Sample prices. Your consultant confirms every price in one written quotation. Nothing is reserved or charged.</span></p>
+      <p><Icon name="info" /><span>Your consultant confirms every price in one written quotation. Nothing is reserved or charged.</span></p>
     </div>
   );
 }

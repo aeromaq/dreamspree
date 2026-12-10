@@ -87,7 +87,6 @@ export function Lightbox({ p, start }: { p: TravelPackage; start: number }) {
 
       <p className="lb__caption">
         <span aria-live="polite">Photo {idx + 1} of {n}</span>
-        <span>Sample photography (Unsplash)</span>
       </p>
     </div>
   );

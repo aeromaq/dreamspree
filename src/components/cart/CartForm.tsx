@@ -252,7 +252,7 @@ export function CartForm({ kind, uid, values, replaceUid }: CartFormProps) {
       <div className="form-grid">{fields}</div>
       <div className="cart-form__foot">
         <p className="small muted"><Icon name="info" /><span>
-          {kind === 'visa' ? 'Sample service fee where shown. ' : ''}
+          {kind === 'visa' ? 'Service fees are shown where they apply. ' : ''}
           {kind === 'custom' ? 'A consultant designs the trip and sends one quotation. ' : ''}
           {item ? 'Changes update your cart straight away.' : 'Prices you do not see here are quoted by your consultant.'}
         </span></p>
