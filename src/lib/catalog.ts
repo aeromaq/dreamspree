@@ -1,9 +1,7 @@
-/* Lookups over the mock catalogue. When the CMS lands, these become API calls
-   with the same return shapes. */
+/* Lookups over the catalogue loaded from the CMS (see src/lib/content.ts). */
 import { airports } from '@/data/places';
 import { cartCatalog } from '@/data/cart-catalog';
-import { destinations } from '@/data/destinations';
-import { packages } from '@/data/packages';
+import { siteContent } from '@/lib/content';
 import type { BookableDeparture, TravelPackage, VisaStatus } from '@/types';
 import { addDays, todayISO } from './dates';
 
@@ -20,9 +18,9 @@ export const getAirport = (code?: string) => airports.find(a => a.code === code)
 /** Older carts stored the service label ("Airport transfer"); newer ones store the id. */
 export const getTransport = (v?: string) =>
   cartCatalog.transportServices.find(t => t.id === v || t.label === v || (t.legacy || []).includes(v || '')) || cartCatalog.transportServices[0];
-export const getPackage = (id?: string | null) => packages.find(p => p.id === id);
-export const getDestination = (id?: string | null) => destinations.find(d => d.id === id);
-export const packagesFor = (destId: string) => packages.filter(p => p.destinationId === destId);
+export const getPackage = (id?: string | null) => siteContent().packages.find(p => p.id === id);
+export const getDestination = (id?: string | null) => siteContent().destinations.find(d => d.id === id);
+export const packagesFor = (destId: string) => siteContent().packages.filter(p => p.destinationId === destId);
 
 /** "Japan, Japan" reads badly: show the country once when destination and country match. */
 export const placeLabel = (p: TravelPackage) =>

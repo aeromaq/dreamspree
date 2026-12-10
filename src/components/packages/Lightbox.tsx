@@ -5,6 +5,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
+import { imageKey } from '@/lib/images';
 import type { TravelPackage } from '@/types';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,7 +66,7 @@ export function Lightbox({ p, start }: { p: TravelPackage; start: number }) {
         <div className="lb__track" ref={track} onScroll={onScroll} onScrollEnd={() => { target.current = null; onScroll(); }}
           onPointerDown={() => { target.current = null; }}>
           {p.images.map((id, i) => (
-            <div key={id + i} className="lb__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} aria-hidden={i !== idx}>
+            <div key={imageKey(id) + i} className="lb__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} aria-hidden={i !== idx}>
               <Picture id={id} alt={`${p.destination} photo ${i + 1}`} w={1200} h={800} label={p.destination} eager />
             </div>
           ))}
@@ -77,7 +78,7 @@ export function Lightbox({ p, start }: { p: TravelPackage; start: number }) {
 
       <div className="lb__thumbs" ref={thumbs}>
         {p.images.map((id, i) => (
-          <button key={id + i} type="button" className={`lb__thumb${i === idx ? ' is-active' : ''}`}
+          <button key={imageKey(id) + i} type="button" className={`lb__thumb${i === idx ? ' is-active' : ''}`}
             aria-label={`Show photo ${i + 1} of ${n}`} aria-current={i === idx ? 'true' : undefined} onClick={() => goTo(i)}>
             <Picture id={id} alt="" w={180} h={120} label={String(i + 1)} />
           </button>

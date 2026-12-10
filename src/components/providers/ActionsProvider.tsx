@@ -9,14 +9,13 @@ import { MULTI, MultiForm, type MultiFormProps, type MultiKind } from '@/compone
 import { EnquiryForm } from '@/components/enquiry/EnquiryForm';
 import { StoryReader } from '@/components/home/StoryReader';
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { services } from '@/data/services';
-import { stories } from '@/data/stories';
 import { departuresFor, getPackage, placeLabel } from '@/lib/catalog';
 import type { CartData } from '@/lib/cart/types';
 import { addDays, todayISO } from '@/lib/dates';
 import { airportCity } from '@/lib/places';
 import type { CartKind, EnquiryPrefill } from '@/types';
 import { useCart } from './CartProvider';
+import { useSiteContent } from './ContentProvider';
 import { useModal } from './ModalProvider';
 import { useToast } from './ToastProvider';
 
@@ -50,6 +49,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const router = useRouter();
   const { store, openDrawer, closeDrawer, drawer } = useCart();
+  const { stories, services } = useSiteContent();
 
   const openEnquiry = useCallback((pre: EnquiryPrefill = {}) => {
     modal.open(<EnquiryForm pre={pre} />, {
@@ -69,7 +69,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     const st = stories.find(x => x.id === id);
     if (!st) return;
     modal.open(<StoryReader story={st} />, { title: st.title, subtitle: `${st.category} · ${st.readTime} read · ${st.date}`, large: true });
-  }, [modal]);
+  }, [modal, stories]);
 
   const openCartMulti = useCallback((kind: MultiKind, o: Omit<MultiFormProps, 'kind'> = {}) => {
     const M = MULTI[kind];
@@ -149,7 +149,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     const { query: _q, dest: _d, ...pre } = extra;
     void _q; void _d;
     openEnquiry({ service: id, title: `${sv.name} enquiry`, subtitle: `${sv.blurb} A consultant prepares options and sends a quotation.`, ...pre });
-  }, [router, openCartForm, openEnquiry]);
+  }, [router, services, openCartForm, openEnquiry]);
 
   const value = useMemo<Actions>(() => ({
     openEnquiry, openConsult, openStory, openCartForm, openCartMulti, openCartNew, openCustomTrip,

@@ -12,7 +12,8 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { Icon } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
-import { visa } from '@/data/visa';
+import { useSiteContent } from '@/components/providers/ContentProvider';
+import { ruleApplies, visaQuestions } from '@/data/visa';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { motion } from '@/lib/motion';
 import type { VisaAnswers, VisaDestination } from '@/types';
@@ -33,6 +34,7 @@ function load(): Saved {
 const STEPS = ['Destination', 'Your trip', 'Checklist'];
 
 export function VisaChecker() {
+  const { visa: guides } = useSiteContent();
   const [step, setStep] = useState<Step>(1);
   const [dest, setDest] = useState('');
   const [answers, setAnswers] = useState<VisaAnswers>(DEFAULT_ANSWERS);
@@ -54,7 +56,7 @@ export function VisaChecker() {
     const a: VisaAnswers = { ...DEFAULT_ANSWERS, ...(saved.answers || {}) };
     if (q.get('purpose')) a.purpose = q.get('purpose')!;
     if (q.get('period')) a.period = q.get('period')!;
-    const known = visa.destinations.some(x => x.id === d);
+    const known = guides.some(x => x.id === d);
     /* eslint-disable react-hooks/set-state-in-effect -- localStorage and the URL are browser-only */
     setDest(known ? d : '');
     setAnswers(a);
@@ -65,6 +67,7 @@ export function VisaChecker() {
     }
     /* eslint-enable react-hooks/set-state-in-effect */
     ready.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once, on arrival
   }, []);
 
   // Each step change: animate the new panel in, move focus to its heading, scroll to the checker
@@ -85,7 +88,7 @@ export function VisaChecker() {
     else setStep(n);
   };
 
-  const d = visa.destinations.find(x => x.id === dest);
+  const d = guides.find(x => x.id === dest);
 
   const choose = (id: string) => {
     setDest(id);
@@ -146,6 +149,7 @@ export function VisaChecker() {
 /* ---------- Step 1: destination ---------- */
 function DestinationStep({ dest, onChoose, onNext }: { dest: string; onChoose: (id: string) => void; onNext: () => void }) {
   const { openEnquiry } = useActions();
+  const { visa: guides } = useSiteContent();
   const checks = useRef<Record<string, HTMLSpanElement | null>>({});
   return (
     <>
@@ -155,7 +159,7 @@ function DestinationStep({ dest, onChoose, onNext }: { dest: string; onChoose: (
         <p className="lede">The demo covers the three most requested visa routes for Filipino travelers. Other destinations go straight to a consultant.</p>
       </div>
       <div className="dest-choice" role="group" aria-label="Destination">
-        {visa.destinations.map(d => (
+        {guides.map(d => (
           <button key={d.id} type="button" className="dest-choice__btn" aria-pressed={dest === d.id} data-step-item
             onClick={() => { onChoose(d.id); motion.pop(checks.current[d.id]); }}>
             <Picture id={d.image} alt={d.name} w={640} h={480} label={d.name} />
@@ -208,7 +212,7 @@ function TripStep({ d, answers, onBack, onSubmit }: { d: VisaDestination; answer
           <div className="field field--full">
             <span className="field__label" id="purpose-label">Purpose of travel</span>
             <div className="radio-cards radio-cards--3" role="radiogroup" aria-labelledby="purpose-label" data-step-item>
-              {visa.purposes.map(p => (
+              {visaQuestions.purposes.map(p => (
                 <label key={p.id} className="radio-card">
                   <input type="radio" name="purpose" value={p.id} checked={a.purpose === p.id} onChange={() => set('purpose', p.id)} />
                   <div><strong>{p.label}</strong><span>{p.hint}</span></div>
@@ -223,12 +227,12 @@ function TripStep({ d, answers, onBack, onSubmit }: { d: VisaDestination; answer
           </Field>
           <Field id="v-nat" label="Passport country" help="Checklists are written for Philippine passport holders.">
             <select className="select" id="v-nat" name="nationality" value={a.nationality} onChange={e => set('nationality', e.target.value)}>
-              {visa.nationalities.map(n => <option key={n}>{n}</option>)}
+              {visaQuestions.nationalities.map(n => <option key={n}>{n}</option>)}
             </select>
           </Field>
           <Field id="v-emp" label="Employment status">
             <select className="select" id="v-emp" name="employment" value={a.employment} onChange={e => set('employment', e.target.value)}>
-              {visa.employment.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
+              {visaQuestions.employment.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
             </select>
           </Field>
           <Field label="Travel circumstances">
@@ -260,7 +264,7 @@ function ChecklistStep({ d, answers: a, checked, onToggle, onBack, onRestart }: 
   const bar = useRef<HTMLDivElement>(null);
 
   const cats = d.categories
-    .map(c => ({ ...c, items: c.items.filter(i => !i.cond || i.cond(a)) }))
+    .map(c => ({ ...c, items: c.items.filter(i => ruleApplies(i.showWhen, a)) }))
     .filter(c => c.items.length);
   const all = cats.flatMap(c => c.items);
   const review = all.filter(i => i.review);
@@ -269,8 +273,8 @@ function ChecklistStep({ d, answers: a, checked, onToggle, onBack, onRestart }: 
   const pct = all.length ? Math.round(done / all.length * 100) : 0;
 
   const periodLabel = a.period ? new Date(a.period + '-01T00:00:00').toLocaleDateString('en-PH', { month: 'long', year: 'numeric' }) : 'your travel period';
-  const purposeLabel = visa.purposes.find(p => p.id === a.purpose)?.label || a.purpose;
-  const employmentLabel = visa.employment.find(e => e.id === a.employment)?.label.toLowerCase() || '';
+  const purposeLabel = visaQuestions.purposes.find(p => p.id === a.purpose)?.label || a.purpose;
+  const employmentLabel = visaQuestions.employment.find(e => e.id === a.employment)?.label.toLowerCase() || '';
 
   // Set the bar without animation on first paint; later changes animate
   useLayoutEffect(() => { motion.progress(bar.current, pct, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps

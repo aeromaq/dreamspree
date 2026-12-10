@@ -8,13 +8,12 @@ import { Icon } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
 import { useActions } from '@/components/providers/ActionsProvider';
 import { useToast } from '@/components/providers/ToastProvider';
+import { useSiteContent } from '@/components/providers/ContentProvider';
 import { useToday } from '@/components/providers/TodayProvider';
-import { destinations } from '@/data/destinations';
-import { featuredIds, packages } from '@/data/packages';
 import { departuresFor, getDestination } from '@/lib/catalog';
 import { daysBetween } from '@/lib/dates';
 import { fmtDate, fmtPHP, fmtRange } from '@/lib/format';
-import { img } from '@/lib/images';
+import { imgAttrs } from '@/lib/images';
 import { paxLabel } from '@/lib/pax';
 import { whenText, type WhenValue } from '@/lib/when';
 import type { TravelPackage, TripType } from '@/types';
@@ -28,20 +27,19 @@ export interface ExploreQuery {
 type Duration = 'any' | 'short' | 'mid' | 'long';
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'dur-asc' | 'dur-desc';
 
-const MAX = Math.max(...packages.map(p => p.priceFrom));
-const REGIONS = [...new Set(destinations.map(d => d.region))];
-const CATEGORIES = [...new Set(packages.map(p => p.category))];
 const DATE_KEYS = ['when', 'depart', 'ret', 'month', 'nights'] as const;
 const DURATIONS: [Duration, string][] = [['any', 'Any length'], ['short', 'Up to 3 days'], ['mid', '4 to 5 days'], ['long', '6 days or more']];
 const DURATION_CHIP: Record<Exclude<Duration, 'any'>, string> = { short: 'Up to 3 days', mid: '4 to 5 days', long: '6+ days' };
 const SORTS: [Sort, string][] = [['recommended', 'Recommended'], ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low'], ['dur-asc', 'Duration: shortest'], ['dur-desc', 'Duration: longest']];
-const SORTERS: Record<Sort, (a: TravelPackage, b: TravelPackage) => number> = {
+type Sorter = (a: TravelPackage, b: TravelPackage) => number;
+const SORTERS: Record<Exclude<Sort, 'recommended'>, Sorter> = {
   'price-asc': (a, b) => a.priceFrom - b.priceFrom,
   'price-desc': (a, b) => b.priceFrom - a.priceFrom,
   'dur-asc': (a, b) => a.duration.days - b.duration.days,
   'dur-desc': (a, b) => b.duration.days - a.duration.days,
-  recommended: (a, b) => ((featuredIds as readonly string[]).indexOf(a.id) + 1 || 99) - ((featuredIds as readonly string[]).indexOf(b.id) + 1 || 99),
 };
+/** Packages featured on the homepage first, in that order; the rest keep the CMS order. */
+const recommended = (featured: string[]): Sorter => (a, b) => (featured.indexOf(a.id) + 1 || 99) - (featured.indexOf(b.id) + 1 || 99);
 const VISA_ROUTE: Record<string, string> = { japan: 'japan', 'south-korea': 'korea' };
 
 function initialDuration(q: ExploreQuery): Duration {
@@ -51,6 +49,12 @@ function initialDuration(q: ExploreQuery): Duration {
 }
 
 export function ExploreCatalogue({ query }: { query: ExploreQuery }) {
+  const { packages, destinations, featured } = useSiteContent();
+  const { MAX, REGIONS, CATEGORIES } = useMemo(() => ({
+    MAX: Math.max(10000, ...packages.map(p => p.priceFrom)),
+    REGIONS: [...new Set(destinations.map(d => d.region))],
+    CATEGORIES: [...new Set(packages.map(p => p.category))],
+  }), [packages, destinations]);
   const today = useToday();
   const toast = useToast();
   const { openEnquiry, openCustomTrip } = useActions();
@@ -96,7 +100,7 @@ export function ExploreCatalogue({ query }: { query: ExploreQuery }) {
       if (![p.title, p.destination, p.country, p.summary, p.category, ...p.highlights].join(' ').toLowerCase().includes(s)) return false;
     }
     return true;
-  }).sort(SORTERS[sort]);
+  }).sort(sort === 'recommended' ? recommended(featured) : SORTERS[sort]);
   if (hasDates && sort === 'recommended') list.sort((a, b) => (matchFor(b) ? 1 : 0) - (matchFor(a) ? 1 : 0));
 
   // Travelers and dates from the search are carried into each package page
@@ -168,7 +172,7 @@ export function ExploreCatalogue({ query }: { query: ExploreQuery }) {
           {destinations.map(x => (
             <button key={x.id} type="button" className="dest-pill" aria-pressed={dest === x.id} onClick={() => setDest(cur => (cur === x.id ? '' : x.id))}>
               {/* eslint-disable-next-line @next/next/no-img-element -- 36px thumbnail */}
-              <img src={img(x.image, 80, 80)} alt="" width={36} height={36} loading="lazy" />{x.name}
+              <img {...imgAttrs(x.image, 80, 80)} sizes="36px" alt="" width={36} height={36} loading="lazy" />{x.name}
             </button>
           ))}
         </div>

@@ -1,76 +1,55 @@
 'use client';
-/* Homepage hero campaign carousel.
-   - Slide 1 is the brand slide; every entry in data/campaigns.ts adds a slide.
+/* Homepage hero carousel; the slides are edited in the CMS (homepage → Hero carousel).
+   - The first slide carries the page's main heading and the intro animation.
    - Autoplay advances when the active tab's progress bar (a CSS animation) ends. It
      pauses on mouse hover, while focus is inside, when the browser tab is hidden, or
      via the pause button. No autoplay at all under prefers-reduced-motion (WCAG 2.2.2).
    - Inactive slides are hidden and inert, so their links are never focusable. */
-import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ActionButton } from '@/components/blocks/ActionButton';
 import { Icon } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
-import { useActions } from '@/components/providers/ActionsProvider';
-import { campaigns, heroIntervalMs } from '@/data/campaigns';
+import type { HeroSlide } from '@/lib/cms/blocks';
 import { fmtPHP } from '@/lib/format';
 import { motion } from '@/lib/motion';
-import type { Campaign } from '@/types';
 
 const PauseIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>;
 const PlayIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>;
 
-function BrandSlide() {
-  const { openConsult } = useActions();
+function Slide({ s, first }: { s: HeroSlide; first: boolean }) {
+  // data-hero marks what the intro animation reveals (first slide only)
+  const hero = (name: string) => (first ? { 'data-hero': name } : {});
   return (
     <>
       <div className="hero__media">
-        <Picture id="1518509562904-e7ef99cdcc86" alt="Limestone cliffs and turquoise lagoon in El Nido, Palawan" w={2000} h={1250} q={72} eager noFade fetchPriority="high" label="Palawan" />
+        <Picture id={s.image} alt={s.image?.alt || ''} w={2000} h={1250} q={72} eager={first} noFade
+          fetchPriority={first ? 'high' : 'low'} label={s.tab_label} />
       </div>
       <div className="container hero__content">
-        <p className="eyebrow eyebrow--light" data-hero="eyebrow">Curated trips · Visa help · Real consultants</p>
-        <h1 className="display hero__title" id="hero-title">
-          <span className="hero__line"><span data-hero="line">Your next great</span></span>
-          <span className="hero__line"><span data-hero="line">story <span className="em">starts here.</span></span></span>
-        </h1>
-        <p className="hero__lede" data-hero="lede">Explore curated journeys, discover incredible destinations, and travel with confidence. Dreamspree takes care of the details, from the visa to the last transfer home.</p>
-        <div className="hero__ctas" data-hero="ctas">
-          <Link className="btn btn--lime btn--lg" href="/explore">Explore packages <Icon name="arrowRight" className="arrow" /></Link>
-          <button type="button" className="btn btn--ghost-light btn--lg" onClick={openConsult}>Plan my trip</button>
-        </div>
+        {s.eyebrow ? <p className="eyebrow eyebrow--light" {...hero('eyebrow')}>{s.eyebrow}</p> : null}
+        {first ? (
+          <h1 className="display hero__title" id="hero-title">
+            <span className="hero__line"><span data-hero="line">{s.title}</span></span>
+            {s.accent ? <> <span className="hero__line"><span data-hero="line"><span className="em">{s.accent}</span></span></span></> : null}
+          </h1>
+        ) : (
+          <h2 className="display hero__title">{s.title}{s.accent ? <> <span className="em">{s.accent}</span></> : null}</h2>
+        )}
+        {s.lede ? <p className="hero__lede" {...hero('lede')}>{s.lede}</p> : null}
+        {s.price_from ? <p className="hero__price">From <strong>{fmtPHP(s.price_from)}</strong> per person · sample price</p> : null}
+        {s.buttons.length ? (
+          <div className="hero__ctas" {...hero('ctas')}>
+            {s.buttons.map((b, i) => <ActionButton key={`${b.label}-${i}`} a={b} />)}
+          </div>
+        ) : null}
       </div>
     </>
   );
 }
 
-function CampaignSlide({ c }: { c: Campaign }) {
-  const { openEnquiry } = useActions();
-  const s = c.secondary;
-  return (
-    <>
-      <div className="hero__media"><Picture id={c.image} alt={c.alt || ''} w={2000} h={1250} noFade fetchPriority="low" label={c.label} /></div>
-      <div className="container hero__content">
-        <p className="eyebrow eyebrow--light">{c.eyebrow}</p>
-        <h2 className="display hero__title">{c.title} <span className="em">{c.accent}</span></h2>
-        <p className="hero__lede">{c.lede}</p>
-        {c.priceFrom ? <p className="hero__price">From <strong>{fmtPHP(c.priceFrom)}</strong> per person · sample price</p> : null}
-        <div className="hero__ctas">
-          <Link className="btn btn--lime btn--lg" href={c.primary.href} data-campaign-cta={c.id}>{c.primary.label} <Icon name="arrowRight" className="arrow" /></Link>
-          {s?.enquiry ? (
-            <button type="button" className="btn btn--ghost-light btn--lg" data-campaign-cta={c.id}
-              onClick={() => openEnquiry({ service: s.enquiry?.service || 'tours', destination: s.enquiry?.destination || '', title: s.enquiry?.title || s.label, message: s.enquiry?.message || '' })}>
-              {s.label}
-            </button>
-          ) : s?.href ? <Link className="btn btn--ghost-light btn--lg" href={s.href} data-campaign-cta={c.id}>{s.label}</Link> : null}
-        </div>
-      </div>
-    </>
-  );
-}
-
-export function HeroCarousel() {
-  const slides: { label: string; node: ReactNode }[] = [
-    { label: 'Discover', node: <BrandSlide /> },
-    ...campaigns.map(c => ({ label: c.label, node: <CampaignSlide c={c} /> })),
-  ];
+export function HeroCarousel({ slides: items, autoplaySeconds = 7 }: { slides: HeroSlide[]; autoplaySeconds?: number }) {
+  const heroIntervalMs = Math.max(4, autoplaySeconds) * 1000;
+  const slides = items.map((s, i) => ({ label: s.tab_label || `Slide ${i + 1}`, node: <Slide s={s} first={i === 0} /> }));
   const n = slides.length;
   const [index, setIndex] = useState(0);
   const [leaving, setLeaving] = useState<number | null>(null);
@@ -98,7 +77,7 @@ export function HeroCarousel() {
     motion.heroSlideIn(slideEls.current[index], heroIntervalMs);
     const t = setTimeout(() => setLeaving(null), 800);
     return () => clearTimeout(t);
-  }, [index]);
+  }, [index, heroIntervalMs]);
 
   const go = (i: number, focusTab = false) => {
     const next = (i + n) % n;
@@ -128,7 +107,7 @@ export function HeroCarousel() {
           if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) go(index + (dx < 0 ? 1 : -1));
         }}>
         {slides.map((s, i) => (
-          <div key={s.label} ref={el => { slideEls.current[i] = el; }}
+          <div key={`${s.label}-${i}`} ref={el => { slideEls.current[i] = el; }}
             className={`hero__slide${i === index ? ' is-active' : ''}${i === leaving ? ' is-leaving' : ''}`}
             role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${s.label}`}
             aria-hidden={i === index ? undefined : true} inert={i !== index}>
@@ -141,7 +120,7 @@ export function HeroCarousel() {
           onAnimationEnd={e => { if ((e.target as HTMLElement).closest('.hero__tab') === tabEls.current[index] && !reduce) go(index + 1); }}>
           <div className="hero__tabs" role="group" aria-label="Choose a featured trip">
             {slides.map((s, i) => (
-              <button key={s.label} ref={el => { tabEls.current[i] = el; }} type="button" className="hero__tab"
+              <button key={`${s.label}-${i}`} ref={el => { tabEls.current[i] = el; }} type="button" className="hero__tab"
                 aria-label={`Show slide ${i + 1} of ${n}: ${s.label}`} aria-current={i === index ? true : undefined}
                 onClick={() => go(i)}
                 onKeyDown={e => {

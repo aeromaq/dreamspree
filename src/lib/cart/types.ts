@@ -1,4 +1,4 @@
-import type { CartKind, IconName } from '@/types';
+import type { CartKind, IconName, ImageRef } from '@/types';
 
 export interface FlightLeg { origin: string; to: string; depart: string }
 
@@ -56,7 +56,7 @@ export interface CartDescription {
   kindLabel: string;
   icon: IconName;
   title: string;
-  image: string;
+  image: ImageRef;
   href: string;
   lines: DescribeLine[];
   price: number | null;

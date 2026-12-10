@@ -19,6 +19,7 @@ import { useShare } from '@/hooks/useShare';
 import { departuresFor, getDestination, getPackage, keyInclusions, placeLabel } from '@/lib/catalog';
 import { addDays, daysBetween } from '@/lib/dates';
 import { fmtDate, fmtPHP, fmtRange } from '@/lib/format';
+import { imageKey } from '@/lib/images';
 import { motion } from '@/lib/motion';
 import { GROUP_MAX, PAX_MAX, paxLabel, type Pax } from '@/lib/pax';
 import type { TravelPackage } from '@/types';
@@ -198,7 +199,7 @@ export function PackageView({ id, query }: { id: string; query: Query }) {
         </div>
         <div className="gallery" aria-label="Photo gallery">
           {p.images.slice(0, 5).map((im, i) => (
-            <button key={im} type="button" className="gallery__item" aria-label={`Open photo ${i + 1} of ${p.images.length}`} onClick={() => openLightbox(i)}>
+            <button key={imageKey(im) + i} type="button" className="gallery__item" aria-label={`Open photo ${i + 1} of ${p.images.length}`} onClick={() => openLightbox(i)}>
               <Picture id={im} alt={`${p.destination} photo ${i + 1}`} w={i === 0 ? 1000 : 600} h={i === 0 ? 760 : 400} label={p.destination} eager={i === 0} />
               {i === 4 || (i === p.images.length - 1 && i < 4) ? <span className="badge badge--glass gallery__more"><Icon name="image" />{p.images.length} photos</span> : null}
             </button>

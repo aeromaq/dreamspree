@@ -19,11 +19,9 @@ import type { FieldHandle } from '@/components/forms/types';
 import { WhenPicker, type WhenHandle } from '@/components/forms/WhenPicker';
 import { Icon } from '@/components/ui/Icon';
 import { useActions } from '@/components/providers/ActionsProvider';
+import { useSiteContent } from '@/components/providers/ContentProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { destinations } from '@/data/destinations';
-import { packages } from '@/data/packages';
-import { services } from '@/data/services';
 import type { CartData, FlightLeg } from '@/lib/cart/types';
 import { departuresFor, getDestination, getTransport } from '@/lib/catalog';
 import type { SingleRoute } from '@/lib/includes';
@@ -33,24 +31,27 @@ import { paxToData, toPax, type Pax } from '@/lib/pax';
 import { pickWhen, whenStateFrom, whenText, whenValueOf, type WhenMode, type WhenState } from '@/lib/when';
 import type { CartKind, IconName, TripType } from '@/types';
 
-type TabId = 'tours' | 'custom' | 'visa' | 'flights' | 'hotels' | 'transport' | 'cruises' | 'insurance' | 'corporate';
+export type TabId = 'tours' | 'custom' | 'visa' | 'flights' | 'hotels' | 'transport' | 'cruises' | 'insurance' | 'corporate';
 type Trip = 'return' | 'oneway' | 'multi';
 type Carry = CartData;
 
 const TAB_LABEL: Record<TabId, string> = { tours: 'Tours & Packages', custom: 'Custom Trip', visa: 'Visa', flights: 'Flights', hotels: 'Hotels', transport: 'Transport', cruises: 'Cruises', insurance: 'Insurance', corporate: 'Corporate' };
 const KIND: Partial<Record<TabId, CartKind>> = { flights: 'flight', hotels: 'hotel', transport: 'transport', cruises: 'cruise', insurance: 'insurance', visa: 'visa' };
-// Custom Trip gets its own tab, right after packages
+// One tab per service the search knows how to handle; Custom Trip comes right after packages.
+// Icons follow the services edited in the CMS.
 const TABS: { id: TabId; icon: IconName }[] = [
-  { id: 'tours', icon: services[0].icon },
-  { id: 'custom', icon: 'sparkles' },
-  ...services.slice(1).map(s => ({ id: s.id as TabId, icon: s.icon })),
+  { id: 'tours', icon: 'compass' }, { id: 'custom', icon: 'sparkles' }, { id: 'visa', icon: 'passport' },
+  { id: 'flights', icon: 'plane' }, { id: 'hotels', icon: 'bed' }, { id: 'transport', icon: 'car' },
+  { id: 'cruises', icon: 'ship' }, { id: 'insurance', icon: 'shield' }, { id: 'corporate', icon: 'briefcase' },
 ];
 const MAX_LEGS = 6;
 
 /** Opens a search tab from elsewhere on the page (e.g. the menu's "Build a Custom Trip"). */
 
-export function SearchWidget() {
-  const [tab, setTab] = useState<TabId>('tours');
+export function SearchWidget({ defaultTab = 'tours' }: { defaultTab?: TabId }) {
+  const { services } = useSiteContent();
+  const tabs = TABS.map(t => ({ ...t, icon: services.find(s => s.id === t.id)?.icon || t.icon }));
+  const [tab, setTab] = useState<TabId>(defaultTab);
   const [seq, setSeq] = useState(0);
   const [carry, setCarry] = useState<Carry>({});
   const [type, setType] = useState<TripType>('international');
@@ -115,7 +116,7 @@ export function SearchWidget() {
   return (
     <section ref={rootRef} className="search-widget search-widget--float" aria-label="Search travel services" data-hero="search">
       <div className="search-tabs" role="tablist" aria-label="Service category">
-        {TABS.map((t, i) => (
+        {tabs.map((t, i) => (
           <button key={t.id} ref={el => { tabEls.current[i] = el; }} type="button" role="tab"
             className={`search-tab${t.id === 'custom' ? ' search-tab--custom' : ''}`} id={`stab-${t.id}`}
             aria-selected={tab === t.id} aria-controls="spanel" tabIndex={tab === t.id ? 0 : -1}
@@ -176,6 +177,7 @@ let legSeq = 0;
 const nextKey = () => ++legSeq;
 
 function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFlights, focusSel }: TabFormProps) {
+  const { packages, destinations } = useSiteContent();
   const router = useRouter();
   const actions = useActions();
   const today = useToday();

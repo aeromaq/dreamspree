@@ -4,11 +4,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Field } from '@/components/forms/Field';
+import { useSiteContent } from '@/components/providers/ContentProvider';
 import { useModal } from '@/components/providers/ModalProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { Icon } from '@/components/ui/Icon';
 import { CONTACT_CHANNELS, PROTOTYPE_CONSENT, SERVICE_LABELS } from '@/data/company';
-import { destinations } from '@/data/destinations';
 import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { fmtDate } from '@/lib/format';
 import type { EnquiryPrefill } from '@/types';
@@ -20,6 +20,7 @@ const IDS: Record<Key, string> = {
 };
 
 export function EnquiryForm({ pre }: { pre: EnquiryPrefill }) {
+  const { destinations } = useSiteContent();
   const modal = useModal();
   const today = useToday();
   const [v, setV] = useState({
