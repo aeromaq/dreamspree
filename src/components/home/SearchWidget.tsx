@@ -23,7 +23,7 @@ import { useSiteContent } from '@/components/providers/ContentProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { cartCatalog as C } from '@/data/cart-catalog';
 import type { CartData, FlightLeg } from '@/lib/cart/types';
-import { departuresFor, getDestination, getTransport } from '@/lib/catalog';
+import { departuresFor, getDestination, getTransport, visaOptions } from '@/lib/catalog';
 import type { SingleRoute } from '@/lib/includes';
 import { motion } from '@/lib/motion';
 import { SEARCH_TAB_EVENT } from '@/lib/search-tab';
@@ -212,7 +212,7 @@ function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFligh
   });
   const [to, setTo] = useState(String(carry.to || ''));
   const [select, setSelect] = useState(() => {
-    if (tab === 'visa') return C.visa[0].id;
+    if (tab === 'visa') return visaOptions()[0].id;
     if (tab === 'transport') return String(carry.service || C.transportServices[0].id);
     if (tab === 'cruises') return C.cruiseRegions[0];
     if (tab === 'flights') return String(carry.cabin || 'Economy');
@@ -457,7 +457,7 @@ function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFligh
     case 'visa':
       body = (
         <>
-          <SelectField id="sw-visa" label="Visa for" icon="passport" value={select} onChange={setSelect} options={C.visa.map(v => ({ value: v.id, label: v.name }))} />
+          <SelectField id="sw-visa" label="Visa for" icon="passport" value={select} onChange={setSelect} options={visaOptions().map(v => ({ value: v.id, label: v.name }))} />
           {whenField({ label: 'Travel dates', retOptional: true, placeholder: 'Not decided yet', datesHelp: 'Not sure yet? Leave the dates empty. Your consultant plans the application around them later.' })}
           {paxField('Applicants', 'applicant')}
         </>

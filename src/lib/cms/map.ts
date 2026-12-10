@@ -130,6 +130,8 @@ export const toVisaGuide = (g: ApiVisaGuide): VisaDestination => ({
   note: g.note,
   processing: g.processing,
   validity: g.validity,
+  fee: typeof g.fee === 'number' && g.fee > 0 ? g.fee : null,
+  destinationId: g.destination || '',
   categories: g.categories.map(c => ({
     id: c.key, name: c.name, icon: c.icon,
     items: c.items.map(i => ({ id: i.key, label: i.label, why: i.why || '', showWhen: i.show_when, review: i.review })),

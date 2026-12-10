@@ -1,7 +1,7 @@
 /* How each cart item reads on screen: title, lines, price or "To be quoted".
    Older carts stored destination ids and check-in + nights; both still read correctly. */
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { getAirport, getDestination, getPackage, getTransport } from '@/lib/catalog';
+import { getAirport, getDestination, getPackage, getTransport, getVisaOption } from '@/lib/catalog';
 import { addDays, daysBetween } from '@/lib/dates';
 import { fmtDate, fmtMonth, fmtPHP, fmtRange } from '@/lib/format';
 import { paxLabel } from '@/lib/pax';
@@ -67,7 +67,7 @@ export function describe(it: CartItem): CartDescription {
       break;
     }
     case 'visa': {
-      const v = C.visa.find(x => x.id === d.country) || C.visa[0];
+      const v = getVisaOption(s(d.country));
       out.title = `${v.name} visa assistance`; out.dest = v.destinationId || '';
       const t = d.when || d.depart || d.month
         ? `Traveling ${whenLine('')}`.replace('return open', d.retopen ? 'return not decided' : 'return open')

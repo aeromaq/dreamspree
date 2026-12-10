@@ -9,7 +9,7 @@ import { MULTI, MultiForm, type MultiFormProps, type MultiKind } from '@/compone
 import { EnquiryForm } from '@/components/enquiry/EnquiryForm';
 import { StoryReader } from '@/components/home/StoryReader';
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { departuresFor, getPackage, placeLabel } from '@/lib/catalog';
+import { departuresFor, getPackage, placeLabel, visaForDestination } from '@/lib/catalog';
 import type { CartData } from '@/lib/cart/types';
 import { addDays, todayISO } from '@/lib/dates';
 import { airportCity } from '@/lib/places';
@@ -95,7 +95,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     const p = first ? getPackage(first.ref) : undefined;
     if (!first || !p) return { adults: 2, children: 0 };
     const d = first.d || {};
-    const visa = C.visa.find(v => v.destinationId === p.destinationId);
+    const visa = visaForDestination(p.destinationId);
     const base: CartData = { adults: d.adults || 2, children: d.children || 0, group: d.group };
     const ret = d.ret || (d.date ? addDays(String(d.date), p.duration.nights) : '');
     const dates: CartData = d.date ? { when: 'dates', depart: String(d.date), ret: String(ret) } : {};
