@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Dreamspree — Responsive rules (v2)
+   Dreamspree — Responsive rules (v3)
    Breakpoints: 1440 (large desktop) · 1024 (laptop) · 768 (tablet) · 390 / 360 (mobile)
    ========================================================================== */
 
@@ -25,6 +25,8 @@
 @media (max-width: 1100px) {
   .grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dest-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dest-rail-home .rail__track { grid-auto-columns: calc((100% - 3 * var(--rail-gap)) / 4); }
+  .svc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
   .footer-grid .footer-col:last-child { grid-column: 1 / -1; }
   .pkg-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-6); }
@@ -47,9 +49,16 @@
   .hero { min-height: 72vh; padding-top: calc(var(--header-h) + var(--s-10)); padding-bottom: calc(var(--s-16) + var(--s-8)); }
   .grid--3, .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .trust-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trust-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-6); }
+  .trust-row li:nth-child(odd) { padding-left: 0; border-left: 0; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); }
   .steps::before { display: none; }
+  .dest-rail-home .rail__track { grid-auto-columns: calc((100% - 2 * var(--rail-gap)) / 3.2); }
+  .rail--mobile .rail__track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rail__btn { display: none; }
+  .promo-band { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+  .visit { grid-template-columns: minmax(0, 1fr); }
+  .visit__media { aspect-ratio: 4 / 3; max-height: 460px; }
   .split { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
   .split .media-stack { width: 100%; max-width: 520px; margin: 0 auto; }
   .cta-band__grid { grid-template-columns: minmax(0, 1fr); }
@@ -88,13 +97,18 @@
   .section-head { flex-direction: column; align-items: flex-start; margin-bottom: var(--s-6); }
   .grid--2, .grid--3, .grid--4 { grid-template-columns: minmax(0, 1fr); }
   .dest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
-  .dest-card__body { padding: var(--s-10) var(--s-3) var(--s-3); }
+  .dest-card__body { padding: var(--s-3); }
   .dest-card__name { font-size: 1.25rem; }
-  .dest-card__tag { font-size: var(--fs-xs); }
-  .dest-card__meta { font-size: var(--fs-xs); margin-top: var(--s-2); padding-top: var(--s-2); }
-  .dest-card__arrow { width: 30px; height: 30px; }
-  .dest-card__arrow svg { width: var(--icon-sm); height: var(--icon-sm); }
-  .dest-card__top .badge { padding: 4px 8px; font-size: 11px; }
+  .dest-card__meta { font-size: var(--fs-xs); }
+  /* Rails bleed to the screen edge so the next card peeks in */
+  .rail { margin-inline: calc(-1 * var(--gutter)); }
+  .rail__track { padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); --rail-gap: var(--s-3); }
+  .dest-rail-home .rail__track { grid-auto-columns: 42%; }
+  .rail--mobile .rail__track { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; gap: var(--s-4); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .svc-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .svc { padding: var(--s-3) 0; }
+  .promo-band { padding: var(--s-6) var(--s-5); border-radius: var(--r-lg); }
+  .visit__media { aspect-ratio: 1 / 1; }
   .dest-intro { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .dest-intro__media { min-height: 0; aspect-ratio: 16 / 7; }
   .dest-intro__body { padding: var(--s-4); }
@@ -113,16 +127,14 @@
   .search-form, .search-form--service, .search-form--transport { grid-template-columns: minmax(0, 1fr); }
   .search-tabs { border-radius: var(--r-lg) var(--r-lg) 0 0; }
   .search-form .seg--type { width: 100%; }
-  /* One benefit per row on phones: icon left, copy right, no cramped two-column wrapping */
-  .trust-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding: var(--s-5) 0; }
-  .trust-row .feature { flex-direction: row; gap: var(--s-3); }
-  .trust-row .feature__icon { width: 44px; height: 44px; }
-  .trust-row p { font-size: var(--fs-sm); }
+  /* Two short promises per row on phones */
+  .trust-row { gap: var(--s-5) var(--s-4); padding: var(--s-6) 0 var(--s-2); }
+  .trust-row li { padding-left: var(--s-4); }
+  .trust-row strong { font-size: 1rem; }
   .steps { grid-template-columns: minmax(0, 1fr); }
-  .step { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s-4); text-align: left; align-items: start; }
-  .step__num { margin: 0; }
-  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
-  .footer-grid .footer-col:last-child { grid-column: auto; }
+  /* Footer: link columns side by side, brand and contact full width */
+  .footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8) var(--s-5); }
+  .footer-grid .footer-brand, .footer-grid .footer-col:last-child { grid-column: 1 / -1; }
   .footer-bottom { flex-direction: column; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .modal { padding: 0; align-items: flex-end; }
@@ -165,7 +177,7 @@
   .cta-band { border-radius: var(--r-lg); }
   .results-bar { align-items: flex-start; }
   .pkg-card--row { flex-direction: column; }
-  .pkg-card--row .card__media { width: 100%; aspect-ratio: 4 / 3; }
+  .pkg-card--row .pkg-card__media { width: 100%; aspect-ratio: 4 / 3; }
   .drawer__panel { width: min(340px, 90vw); }
   .toast { font-size: var(--fs-xs); }
   .visa-preview { grid-template-columns: minmax(0, 1fr); }
@@ -227,4 +239,9 @@
   .dep-opt { grid-template-columns: 18px minmax(0, 1fr); }
   .dep-opt__note { grid-column: 2; text-align: left; max-width: none; }
   .dep-custom__fields, .when__dates { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Explore results: two across until there is room for three beside the filters */
+@media (max-width: 1279px) and (min-width: 768px) {
+  .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

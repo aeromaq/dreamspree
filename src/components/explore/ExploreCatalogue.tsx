@@ -253,7 +253,7 @@ export function ExploreCatalogue({ query }: { query: ExploreQuery }) {
             <div className="active-filters" aria-label="Active filters">
               {chips.map(c => <button key={c.label} type="button" className="chip is-active" aria-label={`Remove filter ${c.label}`} onClick={c.clear}>{c.label} <Icon name="x" /></button>)}
             </div>
-            <div className="grid grid--2" aria-live="polite" ref={resultsRef}>
+            <div className="grid grid--3 results-grid" aria-live="polite" ref={resultsRef}>
               {list.length ? list.map(p => <PackageCard key={p.id} p={p} match={matchFor(p)} query={carryQuery} />) : (
                 <div className="empty" style={{ gridColumn: '1/-1' }}>
                   <div className="empty__icon"><Icon name="search" /></div>

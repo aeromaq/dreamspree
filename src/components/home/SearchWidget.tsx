@@ -35,7 +35,7 @@ export type TabId = 'tours' | 'custom' | 'visa' | 'flights' | 'hotels' | 'transp
 type Trip = 'return' | 'oneway' | 'multi';
 type Carry = CartData;
 
-const TAB_LABEL: Record<TabId, string> = { tours: 'Tours & Packages', custom: 'Custom Trip', visa: 'Visa', flights: 'Flights', hotels: 'Hotels', transport: 'Transport', cruises: 'Cruises', insurance: 'Insurance', corporate: 'Corporate' };
+const TAB_LABEL: Record<TabId, string> = { tours: 'Packages', custom: 'Custom Trip', visa: 'Visa', flights: 'Flights', hotels: 'Hotels', transport: 'Transport', cruises: 'Cruises', insurance: 'Insurance', corporate: 'Corporate' };
 const KIND: Partial<Record<TabId, CartKind>> = { flights: 'flight', hotels: 'hotel', transport: 'transport', cruises: 'cruise', insurance: 'insurance', visa: 'visa' };
 // One tab per service the search knows how to handle; Custom Trip comes right after packages.
 // Icons follow the services edited in the CMS.
@@ -121,7 +121,7 @@ export function SearchWidget({ defaultTab = 'tours' }: { defaultTab?: TabId }) {
             className={`search-tab${t.id === 'custom' ? ' search-tab--custom' : ''}`} id={`stab-${t.id}`}
             aria-selected={tab === t.id} aria-controls="spanel" tabIndex={tab === t.id ? 0 : -1}
             onClick={() => { if (tab !== t.id) goTab(t.id, {}, false); }} onKeyDown={onTabKey(i)}>
-            <Icon name={t.icon} />{TAB_LABEL[t.id]}
+            {TAB_LABEL[t.id]}
           </button>
         ))}
       </div>

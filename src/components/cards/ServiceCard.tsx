@@ -1,19 +1,15 @@
 'use client';
 import { Icon } from '@/components/ui/Icon';
-import { Picture } from '@/components/ui/Picture';
 import { useActions } from '@/components/providers/ActionsProvider';
 import type { Service } from '@/types';
 
+/** One service as a line of text: name and what it covers. Opens that service's form. */
 export function ServiceCard({ s }: { s: Service }) {
   const { routeService } = useActions();
   return (
-    <button type="button" className="service-card" onClick={() => routeService(s.id)}>
-      <div className="service-card__media"><Picture id={s.image} alt={s.name} w={560} h={350} label={s.short} /></div>
-      <div className="service-card__body">
-        <span className="service-card__icon" aria-hidden="true"><Icon name={s.icon} /></span>
-        <h3>{s.name} <Icon name="arrowRight" /></h3>
-        <p>{s.blurb}</p>
-      </div>
+    <button type="button" className="svc" onClick={() => routeService(s.id)}>
+      <span className="svc__name">{s.name}<Icon name="arrowRight" /></span>
+      <span className="svc__blurb">{s.blurb}</span>
     </button>
   );
 }
