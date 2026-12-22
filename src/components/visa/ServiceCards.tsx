@@ -11,14 +11,12 @@ export function ServiceCards({ items }: { items: Card[] }) {
       {items.map(s => (
         <li key={s.id}>
           <Link className="service-card" href={s.path}>
-            <span className="service-card__top">
-              <strong>{s.title}</strong>
-              {s.online ? <span className="badge badge--online">Apply online</span> : null}
-            </span>
+            <strong className="service-card__title">{s.title}</strong>
             <span className="service-card__summary">{s.summary}</span>
             <span className="service-card__meta">
               <span><Icon name="tag" /> {feeText(s.fee)}</span>
               {s.processing ? <span><Icon name="clock" /> {s.processing.split(/[;.]/)[0]}</span> : null}
+              {s.online ? <span className="service-card__online"><Icon name="check" /> Apply online</span> : null}
             </span>
             <span className="service-card__go">See requirements <Icon name="arrowRight" /></span>
           </Link>

@@ -74,7 +74,8 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const [sent, setSent] = useState<{ reference: string; confirmationSent: boolean; email: string } | null>(null);
-  const restored = useRef(false);
+  // Saving starts only once the saved draft (if any) is back, so it is never overwritten
+  const [restored, setRestored] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
   const documents: Doc[] = [
@@ -96,13 +97,13 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
       }
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch { /* nothing saved */ }
-    restored.current = true;
+    setRestored(true);
   }, [storeKey, form.sections.length]);
 
   useEffect(() => {
-    if (!restored.current || sent) return;
+    if (!restored || sent) return;
     try { sessionStorage.setItem(storeKey, JSON.stringify({ step, section, contact, answers, docs } satisfies Draft)); } catch { /* storage full or off */ }
-  }, [storeKey, step, section, contact, answers, docs, sent]);
+  }, [restored, storeKey, step, section, contact, answers, docs, sent]);
 
   const scrollTop = useCallback(() => {
     requestAnimationFrame(() => {

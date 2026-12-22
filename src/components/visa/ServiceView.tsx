@@ -32,8 +32,8 @@ export function ServiceView({ s, crumbs, cartId, lodging }: {
   s: ServiceDetail; crumbs: { label: string; href?: string }[]; cartId: string; lodging?: string;
 }) {
   const applyHref = s.online ? `${s.path}/apply` : null;
-  const uploads = s.requirements.flatMap(c => c.items).filter(i => i.upload);
-  const questions = s.form?.sections.reduce((n, x) => n + x.questions.length, 0) || 0;
+  const required = s.requirements.flatMap(c => c.items).filter(i => i.upload === 'required' && i.showWhen === 'always').length;
+  const sections = s.form?.sections.length || 0;
   const country = s.country?.title || '';
   return (
     <>
@@ -91,8 +91,8 @@ export function ServiceView({ s, crumbs, cartId, lodging }: {
               <h2>{s.online ? 'Start your application' : 'Talk to a consultant'}</h2>
               {s.online ? (
                 <ul className="apply-card__list">
-                  <li><Icon name="edit" /><span>{questions ? `${questions} questions in ${s.form!.sections.length} short sections` : 'A few questions about you and your trip'}</span></li>
-                  <li><Icon name="file" /><span>{uploads.length ? `Upload scans or photos of up to ${uploads.length} documents` : 'Upload scans of your documents'}</span></li>
+                  <li><Icon name="edit" /><span>{sections > 1 ? `${sections} short sections, about 15 minutes` : 'A few questions about you and your trip'}</span></li>
+                  <li><Icon name="file" /><span>{required ? `Phone photos or scans of your documents: ${required} required, the rest if you have them` : 'Phone photos or scans of the documents you have'}</span></li>
                   <li><Icon name="shield" /><span>Your answers and documents are encrypted and seen only by our visa team</span></li>
                   <li><Icon name="userCheck" /><span>A consultant checks everything before anything is lodged</span></li>
                 </ul>

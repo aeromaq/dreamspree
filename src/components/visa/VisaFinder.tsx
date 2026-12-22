@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useSiteContent } from '@/components/providers/ContentProvider';
 import { Icon } from '@/components/ui/Icon';
-import { feeText } from '@/lib/visa';
+import { countryCode } from '@/lib/visa';
 import type { VisaService } from '@/types';
 
 interface Country { slug: string; title: string; path: string; region: string; regionLabel: string; services: VisaService[] }
@@ -78,12 +78,11 @@ export function VisaFinder() {
                 return (
                   <li key={c.slug}>
                     <Link className="visa-country" href={only ? only.path : c.path}>
-                      <span className="visa-country__code" aria-hidden="true">{c.title.slice(0, 2).toUpperCase()}</span>
+                      <span className="visa-country__code" aria-hidden="true">{countryCode(c.slug, c.title)}</span>
                       <span className="visa-country__text">
                         <strong>{c.title}</strong>
-                        <span>{only ? `${only.title} · ${feeText(only.fee)}` : `${c.services.length} visa types`}</span>
+                        <span>{only ? only.title : `${c.services.length} visa types`}{online ? <> · <em className="visa-country__online">Apply online</em></> : null}</span>
                       </span>
-                      {online ? <span className="badge badge--online">Apply online</span> : null}
                       <Icon name="chevronRight" />
                     </Link>
                   </li>
