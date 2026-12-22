@@ -42,6 +42,7 @@ export default async function VisaPage() {
           <div className="steps">
             {HOW.map(st => <div className="step" key={st.title}><div><h3>{st.title}</h3><p>{st.text}</p></div></div>)}
           </div>
+          <p className="visa-applied"><Icon name="file" /> Already applied? <Link href="/my-application">View or change your application</Link></p>
         </div>
       </section>
       {passports.length ? (
