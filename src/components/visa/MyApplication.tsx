@@ -50,7 +50,6 @@ export function MyApplicationView({ initialRef, phones, email: companyEmail }: {
   const [phase, setPhase] = useState<Phase>('loading');
   const [session, setSession] = useState<Session | null>(null);
   const [app, setApp] = useState<MyApplication | null>(null);
-  const [closedMessage, setClosedMessage] = useState('');
 
   // Signing in
   const [reference, setReference] = useState(initialRef);
@@ -91,8 +90,8 @@ export function MyApplicationView({ initialRef, phones, email: companyEmail }: {
     });
   }, []);
 
-  const showClosed = useCallback((message: string) => {
-    keepSession(null); setSession(null); setApp(null); setClosedMessage(message); setPhase('closed');
+  const showClosed = useCallback(() => {
+    keepSession(null); setSession(null); setApp(null); setPhase('closed');
   }, []);
 
   // Open the application if this tab is still signed in to it
@@ -105,7 +104,7 @@ export function MyApplicationView({ initialRef, phones, email: companyEmail }: {
     }
     void getMine(saved.token).then(res => {
       if (res.ok) { setSession(saved); setReference(res.app.reference); reset(res.app); setPhase('view'); return; }
-      if (res.closed) { showClosed(res.message); return; }
+      if (res.closed) { showClosed(); return; }
       keepSession(null); setReference(saved.reference); setPhase('signin');
     });
   }, [initialRef, reset, showClosed]);
@@ -179,7 +178,7 @@ export function MyApplicationView({ initialRef, phones, email: companyEmail }: {
     const res = await verifyCode(reference, digits);
     if (!res.ok) {
       setSigning(false);
-      if (res.closed) { showClosed(res.message); return; }
+      if (res.closed) { showClosed(); return; }
       setSignErrors({ code: res.message }); motion.shake(document.getElementById('my-code')?.closest('.field')); return;
     }
     keepSession(res.session); setSession(res.session); setCode(''); setSignNote(''); setSignErrors({});
@@ -187,7 +186,7 @@ export function MyApplicationView({ initialRef, phones, email: companyEmail }: {
     const mine = await getMine(res.session.token);
     setSigning(false);
     if (mine.ok) { reset(mine.app); setPhase('view'); focusTop(); return; }
-    if (mine.closed) { showClosed(mine.message); return; }
+    if (mine.closed) { showClosed(); return; }
     setSignErrors({ code: mine.message });
   };
 
@@ -299,7 +298,7 @@ export function MyApplicationView({ initialRef, phones, email: companyEmail }: {
       toast(res.saved ? 'Saved. Our visa team has been told what changed.' : 'Nothing was changed.');
       return;
     }
-    if (res.closed) { showClosed(res.message); return; }
+    if (res.closed) { showClosed(); return; }
     if (res.signedOut) { setReauth('ask'); setSaveError(''); return; }
     if (res.answers || (res.fields && Object.keys(res.fields).length)) {
       const errs = { ...(res.fields || {}), ...(res.answers || {}) };
@@ -331,7 +330,7 @@ export function MyApplicationView({ initialRef, phones, email: companyEmail }: {
         <span className="apply-done__icon apply-done__icon--muted"><Icon name="shield" /></span>
         <p className="eyebrow">{reference}</p>
         <h2 tabIndex={-1}>This application is closed</h2>
-        <p className="muted">{closedMessage || 'It has been completed or cancelled, so it can no longer be viewed or changed online.'} For your privacy we do not show closed applications here.</p>
+        <p className="muted">It has been completed or cancelled, so it can no longer be viewed or changed online. For your privacy we do not show closed applications here. If you need anything about it, please get in touch.</p>
         <div className="cluster" style={{ justifyContent: 'center', marginTop: '1.5rem' }}>
           <Link className="btn btn--primary" href="/visa">Apply for another visa</Link>
           <button type="button" className="btn btn--ghost" onClick={() => { setPhase('signin'); setReference(''); }}>Open another application</button>
