@@ -9,7 +9,7 @@ import { MULTI, MultiForm, type MultiFormProps, type MultiKind } from '@/compone
 import { EnquiryForm } from '@/components/enquiry/EnquiryForm';
 import { StoryReader } from '@/components/home/StoryReader';
 import { cartCatalog as C } from '@/data/cart-catalog';
-import { departuresFor, getPackage, placeLabel, visaForDestination } from '@/lib/catalog';
+import { departuresFor, getPackage, placeLabel, visaForDestination, visaPathFor } from '@/lib/catalog';
 import type { CartData } from '@/lib/cart/types';
 import { addDays, todayISO } from '@/lib/dates';
 import { airportCity } from '@/lib/places';
@@ -142,7 +142,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     const sv = services.find(x => x.id === id);
     if (!sv) return;
     if (sv.flow === 'packages') { router.push('/explore' + (extra.query ? '?' + extra.query : '')); return; }
-    if (sv.flow === 'visa') { router.push('/visa' + (extra.dest ? '?dest=' + extra.dest : '')); return; }
+    if (sv.flow === 'visa') { router.push(visaPathFor(extra.dest)); return; }
     // Bookable services become Travel Cart requests; corporate travel stays a proposal enquiry
     const kind = ({ flights: 'flight', hotels: 'hotel', transport: 'transport', cruises: 'cruise', insurance: 'insurance' } as Record<string, CartKind>)[id];
     if (kind && !extra.destination) { openCartForm(kind, { values: { adults: 2, children: 0 } }); return; }

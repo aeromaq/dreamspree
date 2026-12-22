@@ -1,21 +1,23 @@
-/* The Visa Readiness Checker's fixed questions. The destinations and their document
-   checklists are edited in the CMS (Snippets → Visa checklists). */
-import type { VisaAnswers, VisaQuestions, VisaRule } from '@/types';
+/* Which documents apply to an applicant. Each document's "Show when" is chosen in
+   the CMS (on the visa type or passport service page); these are the rules. */
+import type { VisaAnswers, VisaRule } from '@/types';
 
-export const visaQuestions: VisaQuestions = {
-  purposes: [
-    { id: 'tourism', label: 'Tourism', hint: 'Holiday, sightseeing, visiting attractions' },
-    { id: 'family', label: 'Visiting family or friends', hint: 'Staying with a relative or friend who lives there' },
-    { id: 'business', label: 'Business', hint: 'Meetings, conferences, trade events' },
-  ],
-  employment: [
-    { id: 'employed', label: 'Employed' },
-    { id: 'self-employed', label: 'Self-employed or business owner' },
-    { id: 'student', label: 'Student' },
-    { id: 'retired', label: 'Retired' },
-    { id: 'unemployed', label: 'Not currently employed' },
-  ],
-  nationalities: ['Philippines', 'Other (please specify to your consultant)'],
+export const PURPOSES: { id: VisaAnswers['purpose']; label: string }[] = [
+  { id: 'tourism', label: 'Tourism' },
+  { id: 'family', label: 'Visiting family or friends' },
+  { id: 'business', label: 'Business' },
+];
+
+export const EMPLOYMENT: { id: VisaAnswers['employment']; label: string }[] = [
+  { id: 'employed', label: 'Employed' },
+  { id: 'self-employed', label: 'Self-employed or business owner' },
+  { id: 'student', label: 'Student or minor' },
+  { id: 'retired', label: 'Retired' },
+  { id: 'unemployed', label: 'Not currently employed' },
+];
+
+export const DEFAULT_ANSWERS: VisaAnswers = {
+  purpose: 'tourism', employment: 'employed', visitedBefore: false, married: false, minors: false, sponsored: false,
 };
 
 /** When each "Show when" choice in the CMS applies, from the traveler's answers. */

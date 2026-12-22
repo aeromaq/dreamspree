@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope } from 'next/font/google';
+import { Bricolage_Grotesque, Manrope } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { PageMotion } from '@/components/layout/PageMotion';
@@ -17,9 +17,12 @@ import { getSiteContent } from '@/lib/cms/content';
 import { todayISO } from '@/lib/dates';
 import '@/styles/styles.css';
 import '@/styles/components.css';
+import '@/styles/visa.css';
 import '@/styles/responsive.css';
 
 const manrope = Manrope({ subsets: ['latin'], weight: 'variable', variable: '--font-manrope', display: 'swap' });
+// Display face for headings and prices: a grotesque with poster character, at its tighter optical sizes
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], weight: 'variable', axes: ['opsz', 'wdth'], variable: '--font-bricolage', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dreamspree.vercel.app'),
@@ -43,7 +46,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     // data-scroll-behavior: the CSS uses smooth scrolling for in-page links; this tells
     // Next.js to switch it off during route changes so each new page starts at the top
     // instantly (a slow smooth scroll was being cancelled by the scroll animations).
-    <html lang="en" className={manrope.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={`${manrope.variable} ${bricolage.variable}`} data-scroll-behavior="smooth">
       <body className="page">
         <a className="skip-link" href="#main">Skip to content</a>
         <ContentProvider content={content}>

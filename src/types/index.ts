@@ -138,18 +138,17 @@ export interface Story {
   body: StoryBlock[];
 }
 
+/** The applicant's situation, used to show the documents that apply to them. */
 export interface VisaAnswers {
-  purpose: string;
-  period: string;
-  nationality: string;
-  employment: string;
+  purpose: 'tourism' | 'family' | 'business';
+  employment: 'employed' | 'self-employed' | 'student' | 'retired' | 'unemployed';
   visitedBefore: boolean;
   married: boolean;
   minors: boolean;
   sponsored: boolean;
 }
 
-/** When a checklist item applies; staff pick one of these in the CMS. */
+/** When a document applies; staff pick one of these in the CMS. */
 export type VisaRule =
   | 'always' | 'first_time' | 'married' | 'minors' | 'sponsored' | 'employed' | 'self_employed'
   | 'student' | 'retired' | 'unemployed' | 'not_student' | 'family' | 'business';
@@ -157,9 +156,12 @@ export type VisaRule =
 export interface VisaChecklistItem {
   id: string;
   label: string;
+  /** Details, one point per line. */
   why: string;
   showWhen: VisaRule;
-  review?: boolean;
+  review: boolean;
+  /** Whether the online application asks for a scan of it. */
+  upload: '' | 'optional' | 'required';
 }
 
 export interface VisaCategory {
@@ -169,28 +171,77 @@ export interface VisaCategory {
   items: VisaChecklistItem[];
 }
 
-export interface VisaDestination {
+export interface CountryRef { title: string; slug: string; path: string; region: string; regionLabel: string }
+
+/** A visa type or passport service, as listed on the visa pages, in search and in the Travel Cart. */
+export interface VisaService {
+  /** "japan-tourist", or "passport-renewal". */
   id: string;
+  kind: 'visa' | 'passport';
+  /** "Tourist visa" */
+  title: string;
+  /** "Japan tourist visa" */
   name: string;
-  image: ImageRef;
-  note: string;
+  path: string;
+  summary: string;
+  /** Dreamspree fee per applicant in PHP, or null for "Quoted on request". */
+  fee: number | null;
   processing: string;
   validity: string;
-  categories: VisaCategory[];
-  /** Visa assistance fee per traveler in PHP, or null for "To be quoted". */
-  fee: number | null;
-  /** Destination id whose packages suggest this visa in the Travel Cart ('' for none). */
+  /** Takes online applications. */
+  online: boolean;
+  country: CountryRef | null;
+  /** Destination whose packages suggest this visa ('' for none). */
   destinationId: string;
 }
 
 /** A choice in the Travel Cart's visa assistance menu. */
 export interface VisaOption { id: string; name: string; fee: number | null; destinationId: string }
 
-/** The checker's fixed questions; the destinations and their checklists come from the CMS. */
-export interface VisaQuestions {
-  purposes: { id: string; label: string; hint: string }[];
-  employment: { id: string; label: string }[];
-  nationalities: string[];
+export type FormFieldKind = 'text' | 'textarea' | 'email' | 'phone' | 'date' | 'number' | 'radio' | 'select' | 'checkboxes' | 'yesno';
+
+export interface FormQuestion {
+  key: string;
+  label: string;
+  kind: FormFieldKind;
+  required: boolean;
+  help: string;
+  options: string[];
+  full: boolean;
+  showIf: { key: string; value: string } | null;
+}
+
+export interface ApplicationForm {
+  id: string;
+  name: string;
+  intro: string;
+  sections: { key: string; title: string; intro: string; questions: FormQuestion[] }[];
+  declaration: string[];
+}
+
+/** A visa type or passport service page, with everything needed to apply. */
+export interface ServiceDetail {
+  pageId: number;
+  kind: 'visa' | 'passport';
+  /** "Tourist visa" */
+  title: string;
+  /** "Japan tourist visa" */
+  name: string;
+  path: string;
+  summary: string;
+  fee: number | null;
+  governmentFee: string;
+  processing: string;
+  validity: string;
+  requirements: VisaCategory[];
+  steps: { title: string; text: string }[];
+  notes: string[];
+  faqs: { question: string; answer: string }[];
+  form: ApplicationForm | null;
+  online: boolean;
+  country: (CountryRef & { destinationId: string; photo: Photo | null }) | null;
+  seoTitle: string;
+  description: string;
 }
 
 export interface EnquiryPrefill {

@@ -5,6 +5,11 @@
 import type { ApiPage, ApiPageList } from './types';
 
 export const CMS_API_URL = (process.env.CMS_API_URL || 'https://api-three-delta-79.vercel.app').replace(/\/+$/, '');
+
+/* A staging API on a protected Vercel preview needs its protection-bypass secret.
+   Server-side only: the value never reaches the browser. Unset in production. */
+const HEADERS: Record<string, string> = { Accept: 'application/json' };
+if (process.env.CMS_API_BYPASS) HEADERS['x-vercel-protection-bypass'] = process.env.CMS_API_BYPASS;
 /** Seconds before cached CMS content is refreshed. */
 export const REVALIDATE = 60;
 export const CMS_TAG = 'cms';
@@ -13,7 +18,7 @@ export class CmsNotFound extends Error {}
 
 export async function cmsGet<T>(path: string): Promise<T> {
   const res = await fetch(`${CMS_API_URL}${path}`, {
-    headers: { Accept: 'application/json' },
+    headers: HEADERS,
     next: { revalidate: REVALIDATE, tags: [CMS_TAG] },
     signal: AbortSignal.timeout(20_000),
   });
@@ -49,7 +54,7 @@ export async function cmsPageAt<T extends ApiPage>(path: string): Promise<T | nu
 export async function cmsPreview<T extends ApiPage>(contentType: string, token: string): Promise<T | null> {
   const qs = new URLSearchParams({ content_type: contentType, token, fields: '*' });
   const res = await fetch(`${CMS_API_URL}/api/v1/cms/page_preview/?${qs}`, {
-    headers: { Accept: 'application/json' },
+    headers: HEADERS,
     cache: 'no-store',
     signal: AbortSignal.timeout(20_000),
   });
@@ -61,6 +66,7 @@ export async function cmsPreview<T extends ApiPage>(contentType: string, token: 
 /** Asks the CMS whether a refresh request (sent by the CMS after a publish) is genuine. */
 export async function cmsRefreshIsGenuine(token: string): Promise<boolean> {
   const res = await fetch(`${CMS_API_URL}/api/v1/content/refresh-check/?${new URLSearchParams({ token })}`, {
+    headers: HEADERS,
     cache: 'no-store',
     signal: AbortSignal.timeout(10_000),
   });

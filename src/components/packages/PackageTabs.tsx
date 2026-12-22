@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AccordionItem, useAccordion } from '@/components/ui/Accordion';
 import { Icon } from '@/components/ui/Icon';
 import { useTabs } from '@/hooks/useTabs';
+import { visaPathFor } from '@/lib/catalog';
 import type { Destination, TravelPackage } from '@/types';
 
 const TABS = [['overview', 'Overview'], ['itinerary', 'Itinerary'], ['inclusions', 'Inclusions'], ['prepare', 'Prepare'], ['policy', 'Policy & FAQs']] as const;
@@ -60,7 +61,7 @@ export function PackageTabs({ p, dest }: { p: TravelPackage; dest: Destination }
       <section className="tab-panel prose" {...panelProps(3)}>
         <h2>Travel preparation</h2>
         {needsVisa ? (
-          <div className="notice" style={{ marginBottom: '1.25rem' }}><Icon name="passport" /><div><strong>Visa required for Philippine passport holders.</strong> {p.visaNote} <Link href={`/visa?dest=${p.destinationId === 'south-korea' ? 'korea' : p.destinationId}`}>Run the Visa Readiness Checker</Link> for a document checklist.</div></div>
+          <div className="notice" style={{ marginBottom: '1.25rem' }}><Icon name="passport" /><div><strong>Visa required for Philippine passport holders.</strong> {p.visaNote} <Link href={visaPathFor(p.destinationId)}>See the documents you need</Link> and apply online.</div></div>
         ) : (
           <div className="notice" style={{ marginBottom: '1.25rem' }}><Icon name="info" /><div>{p.visaNote}</div></div>
         )}

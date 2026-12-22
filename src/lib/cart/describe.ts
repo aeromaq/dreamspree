@@ -68,11 +68,11 @@ export function describe(it: CartItem): CartDescription {
     }
     case 'visa': {
       const v = getVisaOption(s(d.country));
-      out.title = `${v.name} visa assistance`; out.dest = v.destinationId || '';
+      out.title = v.id === 'other' ? 'Visa assistance: another country' : `${v.name} assistance`; out.dest = v.destinationId || '';
       const t = d.when || d.depart || d.month
         ? `Traveling ${whenLine('')}`.replace('return open', d.retopen ? 'return not decided' : 'return open')
         : 'Travel dates not decided yet';
-      out.lines = [['calendar', t], ['users', out.paxText], ['check', 'Checklist, appointment booking and document review']];
+      out.lines = [['calendar', t], ['users', out.paxText], ['check', 'Document review, application forms and appointment booking']];
       if (v.fee) { out.price = v.fee * (a + c); out.note = `${a + c} × ${fmtPHP(v.fee)} service fee`; }
       out.start = s(d.depart) || (d.month ? d.month + '-01' : '');
       break;

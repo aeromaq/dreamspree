@@ -13,12 +13,13 @@ import { SearchWidget } from '@/components/home/SearchWidget';
 import { Icon } from '@/components/ui/Icon';
 import { NoticeBox } from '@/components/ui/NoticeBox';
 import { Picture } from '@/components/ui/Picture';
+import { Rail } from '@/components/ui/Rail';
 import type { Block, BlockOf, Feature as FeatureValue, Heading, SectionSettings, SideCard } from '@/lib/cms/blocks';
 import type { SiteContent } from '@/lib/content';
-import { imgAttrs } from '@/lib/images';
 import { Actions } from './ActionButton';
 
 type Ctx = { content: SiteContent };
+type WithCompany = { company?: SiteContent['company'] };
 
 const Check = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>;
 const ON_DARK: CSSProperties = { color: 'rgba(255,255,255,.8)' };
@@ -99,7 +100,7 @@ function DestinationGrid({ b, content }: { b: BlockOf<'destination_grid'> } & Ct
   return (
     <Section s={v.settings} labelledBy={titleId(b)}>
       <SectionHead h={v.heading} id={titleId(b)} aside={v.actions.length ? <Actions actions={v.actions} className="cluster" /> : null} />
-      <div className="dest-grid" data-stagger>{list.map(d => <DestinationCard key={d.id} d={d} />)}</div>
+      <Rail label={v.heading.title || 'Destinations'} className="dest-rail-home">{list.map(d => <DestinationCard key={d.id} d={d} />)}</Rail>
     </Section>
   );
 }
@@ -111,7 +112,7 @@ function PackageGrid({ b, content }: { b: BlockOf<'package_grid'> } & Ctx) {
   return (
     <Section s={v.settings} labelledBy={titleId(b)}>
       <SectionHead h={v.heading} id={titleId(b)} aside={aside} />
-      <div className="grid grid--3" data-stagger>{list.map(p => <PackageCard key={p.id} p={p} />)}</div>
+      <Rail label={v.heading.title || 'Packages'} mobileOnly className="pkg-rail">{list.map(p => <PackageCard key={p.id} p={p} />)}</Rail>
     </Section>
   );
 }
@@ -122,7 +123,7 @@ function ServiceGrid({ b, content }: { b: BlockOf<'service_grid'> } & Ctx) {
   return (
     <Section s={v.settings} labelledBy={titleId(b)}>
       <SectionHead h={v.heading} id={titleId(b)} />
-      <div className="grid grid--4" data-stagger>{list.map(s => <ServiceCard key={s.id} s={s} />)}</div>
+      <div className="svc-list" data-stagger>{list.map(s => <ServiceCard key={s.id} s={s} />)}</div>
     </Section>
   );
 }
@@ -166,22 +167,22 @@ function SplitFeature({ b }: { b: BlockOf<'split_feature'> }) {
 
 function NumberedCardsBand({ b }: { b: BlockOf<'numbered_cards_band'> }) {
   const v = b.value;
-  const dark = v.settings.theme === 'dark';
+  // A light panel in the logo's sky blue: the visa help is information, not an alarm
   return (
-    <Section s={v.settings} labelledBy={titleId(b)}>
-      <div className="cta-band__grid">
-        <div data-reveal>
-          <Title h={v.heading} id={titleId(b)} dark={dark} ledeStyle={{ margin: '.75rem 0 1.5rem' }} />
-          <div className="cluster">
+    <Section s={{ ...v.settings, theme: 'default' }} labelledBy={titleId(b)}>
+      <div className="promo-band" data-reveal>
+        <div className="promo-band__text">
+          <Title h={v.heading} id={titleId(b)} />
+          <div className="cluster promo-band__actions">
             <Actions actions={v.actions} className="cluster" />
-            {v.note ? <span className="small" style={dark ? { color: 'rgba(255,255,255,.65)' } : undefined}>{v.note}</span> : null}
+            {v.note ? <span className="small muted">{v.note}</span> : null}
           </div>
         </div>
-        <div className="visa-preview" data-stagger>
-          {v.cards.map((c, i) => (
-            <div className="visa-preview__card" key={c.title}><div className="num">{String(i + 1).padStart(2, '0')}</div><h3>{c.title}</h3>{c.text ? <p>{c.text}</p> : null}</div>
-          ))}
-        </div>
+        {v.cards.length ? (
+          <ol className="promo-band__steps">
+            {v.cards.map(c => <li key={c.title}><strong>{c.title}</strong>{c.text ? <span>{c.text}</span> : null}</li>)}
+          </ol>
+        ) : null}
       </div>
     </Section>
   );
@@ -193,7 +194,7 @@ function CustomTrip({ b }: { b: BlockOf<'custom_trip'> }) {
     <Section s={v.settings} labelledBy={titleId(b)} container="container custom-band">
       <div data-reveal>
         <Title h={v.heading} id={titleId(b)} />
-        {v.points.length ? <ul className="custom-band__points">{v.points.map(p => <li key={p}><Check />{p}</li>)}</ul> : null}
+        {v.points.length ? <ul className="custom-band__points">{v.points.map(p => <li key={p}>{p}</li>)}</ul> : null}
       </div>
       <CustomTripCard />
     </Section>
@@ -278,24 +279,36 @@ function ChecklistSteps({ b }: { b: BlockOf<'checklist_steps'> }) {
   );
 }
 
-function CtaBand({ b }: { b: BlockOf<'cta_band'> }) {
+function CtaBand({ b, company }: { b: BlockOf<'cta_band'> } & WithCompany) {
   const v = b.value;
   const text = (dark: boolean) => (
     <div data-reveal={dark ? '' : undefined}>
       <Title h={v.heading} id={titleId(b)} dark={dark} ledeStyle={{ margin: '.75rem 0 1.5rem' }} />
       <Actions actions={v.actions} />
-      {v.note ? <p className="small" style={{ ...NOTE_ON_DARK, margin: v.actions.length ? '1rem 0 0' : 0 }}>{v.note}</p> : null}
+      {v.note ? <p className="small" style={{ ...(dark ? NOTE_ON_DARK : null), margin: v.actions.length ? '1rem 0 0' : 0 }}>{v.note}</p> : null}
     </div>
   );
-  // With a photo: the rounded band with the photo behind it
+  // With a photo: the photo beside the message, and where to find the team
   if (v.background_image) {
-    const bg = imgAttrs(v.background_image, 1600, 800, 60);
     return (
       <Section s={{ ...v.settings, theme: 'default' }} labelledBy={titleId(b)}>
-        <div className="cta-band" data-reveal>
-          {/* eslint-disable-next-line @next/next/no-img-element -- decorative background */}
-          <img {...bg} sizes="100vw" alt="" loading="lazy" decoding="async" aria-hidden="true" />
-          <div className="cta-band__grid">{text(false)}{hasCard(v.card) ? <Ticks card={v.card} dark /> : null}</div>
+        <div className="visit" data-reveal>
+          <figure className="visit__media">
+            <Picture id={v.background_image} w={900} h={900} alt={v.background_image.alt || ''} label="Dreamspree" />
+          </figure>
+          <div className="visit__text">
+            {text(false)}
+            {hasCard(v.card) ? (
+              <div className="visit__card">
+                {v.card.title ? <h3>{v.card.title}</h3> : null}
+                {v.card.points.length ? <ul>{v.card.points.map(t => <li key={t}>{t}</li>)}</ul> : null}
+              </div>
+            ) : null}
+            {company && (company.address || company.hours) ? (
+              <p className="visit__where"><strong>Visit us</strong>{[company.address, company.hours].filter(Boolean).join(' · ')}</p>
+            ) : null}
+            {v.card?.note ? <p className="small muted" style={{ margin: 0 }}>{v.card.note}</p> : null}
+          </div>
         </div>
       </Section>
     );
@@ -367,8 +380,12 @@ function RichText({ b }: { b: BlockOf<'rich_text'> }) {
 function BlockView({ b, content }: { b: Block } & Ctx) {
   switch (b.type) {
     case 'hero_carousel': return b.value.slides.length ? <HeroCarousel slides={b.value.slides} autoplaySeconds={b.value.autoplay_seconds} /> : null;
-    case 'search_panel': return <div className="container"><SearchWidget defaultTab={b.value.default_tab} /></div>;
-    case 'feature_row': return <div className="container"><div className="trust-row" data-stagger>{b.value.features.map(f => <Feature key={f.title} f={f} />)}</div></div>;
+    case 'search_panel': return <div className="container search-dock"><SearchWidget defaultTab={b.value.default_tab} /></div>;
+    case 'feature_row': return (
+      <div className="container">
+        <ul className="trust-row" data-stagger>{b.value.features.map(f => <li key={f.title}><strong>{f.title}</strong>{f.text ? <span>{f.text}</span> : null}</li>)}</ul>
+      </div>
+    );
     case 'destination_grid': return <DestinationGrid b={b} content={content} />;
     case 'package_grid': return <PackageGrid b={b} content={content} />;
     case 'service_grid': return <ServiceGrid b={b} content={content} />;
@@ -381,7 +398,7 @@ function BlockView({ b, content }: { b: Block } & Ctx) {
     case 'value_grid': return <ValueGrid b={b} />;
     case 'statement_cards': return <StatementCards b={b} />;
     case 'checklist_steps': return <ChecklistSteps b={b} />;
-    case 'cta_band': return <CtaBand b={b} />;
+    case 'cta_band': return <CtaBand b={b} company={content.company} />;
     case 'contact': return <Contact b={b} content={content} />;
     case 'chip_groups': return <ChipGroups b={b} />;
     case 'rich_text': return <RichText b={b} />;

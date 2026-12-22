@@ -23,7 +23,7 @@ import { useSiteContent } from '@/components/providers/ContentProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { cartCatalog as C } from '@/data/cart-catalog';
 import type { CartData, FlightLeg } from '@/lib/cart/types';
-import { departuresFor, getDestination, getTransport, visaOptions } from '@/lib/catalog';
+import { departuresFor, getDestination, getTransport, getVisaService, visaOptions } from '@/lib/catalog';
 import type { SingleRoute } from '@/lib/includes';
 import { motion } from '@/lib/motion';
 import { SEARCH_TAB_EVENT } from '@/lib/search-tab';
@@ -35,7 +35,7 @@ export type TabId = 'tours' | 'custom' | 'visa' | 'flights' | 'hotels' | 'transp
 type Trip = 'return' | 'oneway' | 'multi';
 type Carry = CartData;
 
-const TAB_LABEL: Record<TabId, string> = { tours: 'Tours & Packages', custom: 'Custom Trip', visa: 'Visa', flights: 'Flights', hotels: 'Hotels', transport: 'Transport', cruises: 'Cruises', insurance: 'Insurance', corporate: 'Corporate' };
+const TAB_LABEL: Record<TabId, string> = { tours: 'Packages', custom: 'Custom Trip', visa: 'Visa', flights: 'Flights', hotels: 'Hotels', transport: 'Transport', cruises: 'Cruises', insurance: 'Insurance', corporate: 'Corporate' };
 const KIND: Partial<Record<TabId, CartKind>> = { flights: 'flight', hotels: 'hotel', transport: 'transport', cruises: 'cruise', insurance: 'insurance', visa: 'visa' };
 // One tab per service the search knows how to handle; Custom Trip comes right after packages.
 // Icons follow the services edited in the CMS.
@@ -121,7 +121,7 @@ export function SearchWidget({ defaultTab = 'tours' }: { defaultTab?: TabId }) {
             className={`search-tab${t.id === 'custom' ? ' search-tab--custom' : ''}`} id={`stab-${t.id}`}
             aria-selected={tab === t.id} aria-controls="spanel" tabIndex={tab === t.id ? 0 : -1}
             onClick={() => { if (tab !== t.id) goTab(t.id, {}, false); }} onKeyDown={onTabKey(i)}>
-            <Icon name={t.icon} />{TAB_LABEL[t.id]}
+            {TAB_LABEL[t.id]}
           </button>
         ))}
       </div>
@@ -243,7 +243,7 @@ function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFligh
     return { heading: `Scheduled departures for ${d.name}`, items };
   })();
   const typeCount = destinations.filter(d => d.type === type).length;
-  const typeHelp = type === 'domestic' ? `${typeCount} Philippine destinations, no visa needed` : `${typeCount} destinations across Asia, visa help included`;
+  const typeHelp = type === 'domestic' ? `${typeCount} Philippine destinations, no visa needed` : `${typeCount} destinations abroad, visa help included`;
 
   const transport = getTransport(select);
   const oneWay = tab === 'flights' ? trip === 'oneway' : tab === 'transport' ? transport?.dates === 'single' : false;
@@ -462,7 +462,7 @@ function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFligh
           {paxField('Applicants', 'applicant')}
         </>
       );
-      foot = <>{hint('passport', <>Want to see the documents first? <Link href="/visa">Run the Visa Readiness Checker</Link>.</>)}<Alt onClick={() => openMulti('visa')} icon="plus" strong="Add another country" text="for a multi-country trip" /></>;
+      foot = <>{hint('passport', <>Want to see the documents first? <Link href={getVisaService(select)?.path || '/visa'}>Check the requirements and apply online</Link>.</>)}<Alt onClick={() => openMulti('visa')} icon="plus" strong="Add another country" text="for a multi-country trip" /></>;
       break;
     case 'flights':
       top = tripField;
