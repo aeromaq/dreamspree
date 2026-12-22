@@ -93,7 +93,7 @@ export function ServiceView({ s, crumbs, cartId, lodging }: {
                 <ul className="apply-card__list">
                   <li><Icon name="edit" /><span>{sections > 1 ? `${sections} short sections, about 15 minutes` : 'A few questions about you and your trip'}</span></li>
                   <li><Icon name="file" /><span>{required ? `Phone photos or scans of your documents: ${required} required, the rest if you have them` : 'Phone photos or scans of the documents you have'}</span></li>
-                  <li><Icon name="shield" /><span>Your answers and documents are encrypted and seen only by our visa team</span></li>
+                  <li><Icon name="shield" /><span>Your answers and documents go only to our visa team</span></li>
                   <li><Icon name="userCheck" /><span>A consultant checks everything before anything is lodged</span></li>
                 </ul>
               ) : (

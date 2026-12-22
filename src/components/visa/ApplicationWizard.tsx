@@ -343,7 +343,7 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
               );
             })}
           </div>
-          <p className="small muted doc-privacy"><Icon name="shield" /> Files are encrypted when they arrive and only our visa team can open them. Files you do not send are deleted within a day.</p>
+          <p className="small muted doc-privacy"><Icon name="shield" /> Files are uploaded over a secure connection and go only to our visa team. Files you do not send are deleted within a day.</p>
           <Foot back={<button type="button" className="btn btn--ghost" onClick={() => go('questions', form.sections.length - 1)}><Icon name="chevronLeft" /> Back</button>}
             next={busy ? 'Uploading…' : 'Review application'} disabled={busy} />
         </form>
