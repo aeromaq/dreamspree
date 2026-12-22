@@ -1000,3 +1000,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
 /* Explore results: three across on wide screens, with room between rows for the text */
 .results-grid { gap: var(--s-8) var(--s-5); }
+
+/* The search panel's own space below it, so the next section never touches it */
+.search-dock { padding-bottom: var(--s-10); }
+.search-dock + .section:not(.section--sand, .section--alt, .section--dark, .section--ocean) { padding-top: var(--s-4); }

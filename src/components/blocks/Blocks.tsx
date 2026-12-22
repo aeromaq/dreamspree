@@ -380,7 +380,7 @@ function RichText({ b }: { b: BlockOf<'rich_text'> }) {
 function BlockView({ b, content }: { b: Block } & Ctx) {
   switch (b.type) {
     case 'hero_carousel': return b.value.slides.length ? <HeroCarousel slides={b.value.slides} autoplaySeconds={b.value.autoplay_seconds} /> : null;
-    case 'search_panel': return <div className="container"><SearchWidget defaultTab={b.value.default_tab} /></div>;
+    case 'search_panel': return <div className="container search-dock"><SearchWidget defaultTab={b.value.default_tab} /></div>;
     case 'feature_row': return (
       <div className="container">
         <ul className="trust-row" data-stagger>{b.value.features.map(f => <li key={f.title}><strong>{f.title}</strong>{f.text ? <span>{f.text}</span> : null}</li>)}</ul>
