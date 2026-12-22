@@ -16,10 +16,9 @@ import { fmtDate } from '@/lib/format';
 import { motion, motionEnabled } from '@/lib/motion';
 import { checkValue } from '@/lib/validation';
 import { serviceInSentence } from '@/lib/visa';
-import type { FormQuestion, ServiceDetail } from '@/types';
-import { detailLines } from './Requirements';
+import type { ServiceDetail } from '@/types';
+import { checkAnswer, documentsFor, fmtSize, isEmpty, Question, ReviewRow, visible, type Answer, type Doc } from './questions';
 
-type Answer = string | string[];
 type Step = 'details' | 'questions' | 'documents' | 'review';
 const STEPS: { id: Step; label: string }[] = [
   { id: 'details', label: 'Your details' },
@@ -30,33 +29,8 @@ const STEPS: { id: Step; label: string }[] = [
 
 interface Contact { name: string; email: string; phone: string; contact: string; travelDate: string }
 interface Draft { step: Step; section: number; contact: Contact; answers: Record<string, Answer>; docs: Record<string, UploadedDoc[]> }
-interface Doc { key: string; label: string; details: string[]; group: string; required: boolean; conditional: boolean; max: number }
 
 const EMPTY_CONTACT: Contact = { name: '', email: '', phone: '', contact: 'Viber', travelDate: '' };
-const OTHER: Doc = { key: 'other', label: 'Other supporting documents', details: ['Anything else you would like us to see.'], group: 'Anything else', required: false, conditional: false, max: 5 };
-
-const isEmpty = (v: Answer | undefined) => (Array.isArray(v) ? v.length === 0 : !String(v ?? '').trim());
-const fmtSize = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-
-/** Same rule as the API: a question with "show if" only counts when the earlier answer matches. */
-function visible(q: FormQuestion, answers: Record<string, Answer>) {
-  if (!q.showIf) return true;
-  const given = answers[q.showIf.key];
-  const want = q.showIf.value.trim().toLowerCase();
-  return Array.isArray(given) ? given.some(v => v.trim().toLowerCase() === want) : String(given ?? '').trim().toLowerCase() === want;
-}
-
-function checkAnswer(q: FormQuestion, v: Answer | undefined): string {
-  if (isEmpty(v)) return q.required ? 'This question needs an answer.' : '';
-  if (Array.isArray(v)) return '';
-  const s = v!.trim();
-  if (q.kind === 'email') return checkValue(s, { email: true });
-  if (q.kind === 'phone') return checkValue(s, { tel: true });
-  if (q.kind === 'number' && !/^-?\d+(\.\d+)?$/.test(s)) return 'Enter a number.';
-  if (q.kind === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(s)) return 'Enter a valid date.';
-  if (s.length > (q.kind === 'textarea' ? 3000 : 300)) return 'This answer is too long.';
-  return '';
-}
 
 export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref: string }) {
   const form = s.form!;
@@ -79,13 +53,7 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
   const [restored, setRestored] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
-  const documents: Doc[] = [
-    ...s.requirements.flatMap(c => c.items.filter(i => i.upload).map(i => ({
-      key: i.id, label: i.label, details: detailLines(i.why).slice(0, 3), group: c.name,
-      required: i.upload === 'required' && i.showWhen === 'always', conditional: i.showWhen !== 'always', max: 3,
-    }))),
-    OTHER,
-  ];
+  const documents: Doc[] = documentsFor(s.requirements);
 
   // Pick up where the applicant left off in this tab
   useEffect(() => {
@@ -233,9 +201,10 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
           <div className="apply-done__ref"><span>Your reference</span><strong>{sent.reference}</strong></div>
           <p className="muted">{sent.confirmationSent ? `We emailed a receipt to ${sent.email}.` : 'Keep this reference for your records.'} A consultant checks your answers and documents and contacts you on {contact.contact} about the next steps, the fees and your appointment. Nothing is lodged until you confirm.</p>
           <div className="cluster" style={{ justifyContent: 'center', marginTop: '1.5rem' }}>
-            <Link className="btn btn--primary" href={backHref}>Back to the requirements</Link>
-            <Link className="btn btn--ghost" href="/explore">Explore travel packages</Link>
+            <Link className="btn btn--primary" href={`/my-application?ref=${encodeURIComponent(sent.reference)}`}><Icon name="file" /> View or edit your application</Link>
+            <Link className="btn btn--ghost" href={backHref}>Back to the requirements</Link>
           </div>
+          <p className="small muted" style={{ marginTop: 'var(--s-4)' }}>To view or change it later, sign in with your reference and a code we email to {sent.email}.</p>
         </div>
       </div>
     );
@@ -352,7 +321,7 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
 
       {step === 'review' ? (
         <form className="apply-panel" onSubmit={send} noValidate>
-          <Head eyebrow="Step 4 of 4" title="Review and send" text="Check your answers. You can change anything before sending." />
+          <Head eyebrow="Step 4 of 4" title="Review and send" text="Check your answers. You can change anything before sending. Optional questions you left blank are sent as N/A." />
           <ReviewBlock title="Your details" onEdit={() => go('details')}>
             <dl className="review-list">
               <dt>Name</dt><dd>{contact.name}</dd>
@@ -363,14 +332,14 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
             </dl>
           </ReviewBlock>
           {form.sections.map((x, i) => {
-            const rows = x.questions.filter(q => visible(q, answers) && !isEmpty(answers[q.key]));
+            const rows = x.questions.filter(q => visible(q, answers));
             return (
               <ReviewBlock key={x.key} title={x.title} onEdit={() => go('questions', i)}>
                 {rows.length ? (
                   <dl className="review-list">
                     {rows.map(q => <ReviewRow key={q.key} q={q} v={answers[q.key]} />)}
                   </dl>
-                ) : <p className="small muted">No answers in this section.</p>}
+                ) : <p className="small muted">No questions in this section apply to you.</p>}
               </ReviewBlock>
             );
           })}
@@ -426,71 +395,5 @@ function ReviewBlock({ title, onEdit, children }: { title: string; onEdit: () =>
       <div className="review-block__head"><h3>{title}</h3><button type="button" className="btn btn--link" onClick={onEdit}><Icon name="edit" /> Edit</button></div>
       {children}
     </section>
-  );
-}
-
-function ReviewRow({ q, v }: { q: FormQuestion; v: Answer }) {
-  const text = Array.isArray(v) ? v.join(', ') : q.kind === 'date' ? fmtDate(v) : v;
-  return <><dt>{q.label}</dt><dd>{text}</dd></>;
-}
-
-function Question({ q, value, error, onChange }: { q: FormQuestion; value: Answer | undefined; error: string; onChange: (v: Answer) => void }) {
-  const id = `q-${q.key}`;
-  const label = <>{q.label}{q.required ? null : <span className="field__optional"> (optional)</span>}</>;
-  const str = Array.isArray(value) ? '' : value ?? '';
-  const invalid = error ? true : undefined;
-
-  if (q.kind === 'radio' || q.kind === 'yesno') {
-    return (
-      <Field label={label} error={error} help={q.help || undefined} full={q.full || q.options.length > 3}>
-        <div className="choice-pills" role="radiogroup" aria-label={q.label} data-q={q.key}>
-          {q.options.map(o => (
-            <label key={o} className="choice-pill">
-              <input type="radio" name={id} value={o} checked={str === o} onChange={() => onChange(o)} />
-              <span>{o}</span>
-            </label>
-          ))}
-        </div>
-      </Field>
-    );
-  }
-  if (q.kind === 'checkboxes') {
-    const list = Array.isArray(value) ? value : [];
-    return (
-      <Field label={label} error={error} help={q.help || 'Choose all that apply.'} full>
-        <div className="choice-pills" role="group" aria-label={q.label} data-q={q.key}>
-          {q.options.map(o => (
-            <label key={o} className="choice-pill">
-              <input type="checkbox" checked={list.includes(o)} onChange={e => onChange(e.target.checked ? [...list, o] : list.filter(x => x !== o))} />
-              <span>{o}</span>
-            </label>
-          ))}
-        </div>
-      </Field>
-    );
-  }
-  if (q.kind === 'select') {
-    return (
-      <Field id={id} label={label} error={error} help={q.help || undefined} full={q.full}>
-        <select className="select" id={id} value={str} onChange={e => onChange(e.target.value)} aria-invalid={invalid}>
-          <option value="">Choose…</option>
-          {q.options.map(o => <option key={o}>{o}</option>)}
-        </select>
-      </Field>
-    );
-  }
-  if (q.kind === 'textarea') {
-    return (
-      <Field id={id} label={label} error={error} help={q.help || undefined} full>
-        <textarea className="textarea" id={id} value={str} maxLength={3000} rows={4} onChange={e => onChange(e.target.value)} aria-invalid={invalid} />
-      </Field>
-    );
-  }
-  const type = q.kind === 'email' ? 'email' : q.kind === 'phone' ? 'tel' : q.kind === 'date' ? 'date' : 'text';
-  return (
-    <Field id={id} label={label} error={error} help={q.help || undefined} full={q.full}>
-      <input className="input" id={id} type={type} value={str} maxLength={300} onChange={e => onChange(e.target.value)} aria-invalid={invalid}
-        inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" />
-    </Field>
   );
 }

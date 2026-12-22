@@ -11,6 +11,8 @@ const ALLOWED = [
   /^applications\/$/,
   /^applications\/uploads\/$/,
   /^applications\/uploads\/[0-9a-f-]{36}\/$/,
+  /^applications\/access\/(verify\/)?$/,
+  /^applications\/mine\/(sign-out\/)?$/,
 ];
 const MAX_BYTES = 4.4 * 1024 * 1024;
 
@@ -21,11 +23,11 @@ async function relay(req: Request, path: string[]) {
   if (!ALLOWED.some(re => re.test(sub))) return new Response(null, { status: 404 });
 
   const headers: Record<string, string> = { Accept: 'application/json', 'x-vercel-protection-bypass': secret };
-  for (const name of ['content-type', 'x-upload-token']) {
+  for (const name of ['content-type', 'x-upload-token', 'x-application-token']) {
     const v = req.headers.get(name);
     if (v) headers[name] = v;
   }
-  const body = req.method === 'POST' ? await req.arrayBuffer() : undefined;
+  const body = req.method === 'POST' || req.method === 'PATCH' ? await req.arrayBuffer() : undefined;
   if (body && body.byteLength > MAX_BYTES) {
     return Response.json({ file: ['This file is too large. Please upload one under 4 MB.'] }, { status: 413 });
   }
@@ -44,3 +46,5 @@ async function relay(req: Request, path: string[]) {
 type Ctx = { params: Promise<{ path: string[] }> };
 export async function POST(req: Request, { params }: Ctx) { return relay(req, (await params).path); }
 export async function DELETE(req: Request, { params }: Ctx) { return relay(req, (await params).path); }
+export async function PATCH(req: Request, { params }: Ctx) { return relay(req, (await params).path); }
+export async function GET(req: Request, { params }: Ctx) { return relay(req, (await params).path); }
