@@ -15,6 +15,7 @@ import { todayISO } from '@/lib/dates';
 import { fmtDate } from '@/lib/format';
 import { motion, motionEnabled } from '@/lib/motion';
 import { checkValue } from '@/lib/validation';
+import { serviceInSentence } from '@/lib/visa';
 import type { FormQuestion, ServiceDetail } from '@/types';
 import { detailLines } from './Requirements';
 
@@ -228,7 +229,7 @@ export function ApplicationWizard({ s, backHref }: { s: ServiceDetail; backHref:
           <span className="apply-done__icon"><Icon name="check" /></span>
           <p className="eyebrow">Application sent</p>
           <h2 tabIndex={-1}>Thank you, {contact.name.split(' ')[0]}.</h2>
-          <p className="lede">Your {s.name.toLowerCase()} application is with our visa team.</p>
+          <p className="lede">Your {serviceInSentence(s.name, s.kind)} application is with our visa team.</p>
           <div className="apply-done__ref"><span>Your reference</span><strong>{sent.reference}</strong></div>
           <p className="muted">{sent.confirmationSent ? `We emailed a receipt to ${sent.email}.` : 'Keep this reference for your records.'} A consultant checks your answers and documents and contacts you on {contact.contact} about the next steps, the fees and your appointment. Nothing is lodged until you confirm.</p>
           <div className="cluster" style={{ justifyContent: 'center', marginTop: '1.5rem' }}>

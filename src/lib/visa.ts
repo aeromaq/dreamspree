@@ -17,3 +17,14 @@ export function countryCode(slug: string, title: string) {
   const words = title.replace(/\(.*?\)/g, '').split(/\s+/).filter(w => /^[A-Z]/.test(w));
   return (words.length > 1 ? words[0][0] + words[1][0] : title.slice(0, 2)).toUpperCase();
 }
+
+/**
+ * A service name for the middle of a sentence. Visa names start with the country
+ * ("Japan tourist visa"), so they are kept as they are; passport services are
+ * ordinary words ("New passport" → "new passport").
+ */
+export const serviceInSentence = (name: string, kind: 'visa' | 'passport') =>
+  kind === 'passport' ? name.charAt(0).toLowerCase() + name.slice(1) : name;
+
+/** "a" or "an" before a word, by its sound: an Australia, a United States. */
+export const article = (word: string) => (/^[aeio]/i.test(word) || /^u(?!ni|ru|ga|kr)/i.test(word) ? 'an' : 'a');
