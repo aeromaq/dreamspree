@@ -243,7 +243,7 @@ function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFligh
     return { heading: `Scheduled departures for ${d.name}`, items };
   })();
   const typeCount = destinations.filter(d => d.type === type).length;
-  const typeHelp = type === 'domestic' ? `${typeCount} Philippine destinations, no visa needed` : `${typeCount} destinations across Asia, visa help included`;
+  const typeHelp = type === 'domestic' ? `${typeCount} Philippine destinations, no visa needed` : `${typeCount} destinations abroad, visa help included`;
 
   const transport = getTransport(select);
   const oneWay = tab === 'flights' ? trip === 'oneway' : tab === 'transport' ? transport?.dates === 'single' : false;
