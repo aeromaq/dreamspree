@@ -5,11 +5,14 @@ import { CmsPageHead } from '@/components/blocks/CmsPageHead';
 import { ExploreCatalogue, type ExploreQuery } from '@/components/explore/ExploreCatalogue';
 import { StoryReader } from '@/components/home/StoryReader';
 import { PackageView } from '@/components/packages/PackageView';
-import { VisaChecker } from '@/components/visa/VisaChecker';
+import { ServiceCards } from '@/components/visa/ServiceCards';
+import { ServiceView } from '@/components/visa/ServiceView';
+import { VisaFinder } from '@/components/visa/VisaFinder';
 import { cmsPreview } from '@/lib/cms/api';
 import { getSiteContent } from '@/lib/cms/content';
-import { toPackage, toPage, toStory } from '@/lib/cms/map';
-import type { ApiInnerPage, ApiPackage, ApiPage, ApiStory } from '@/lib/cms/types';
+import { toPackage, toPage, toServiceDetail, toStory } from '@/lib/cms/map';
+import type { ApiInnerPage, ApiPackage, ApiPage, ApiPassportPage, ApiServicePage, ApiStory, ApiVisaCountryPage } from '@/lib/cms/types';
+import { PageHead } from '@/components/layout/PageHead';
 import type { SiteContent } from '@/lib/content';
 import { param, type SearchParams } from '@/lib/search-params';
 
@@ -46,16 +49,36 @@ function PreviewBody({ raw, content }: { raw: ApiPage; content: SiteContent }) {
       return <Blocks blocks={toPage(raw as ApiInnerPage).body} content={content} />;
     case 'cms.StandardPage':
     case 'cms.ExplorePage':
+    case 'cms.PassportPage':
     case 'cms.VisaPage': {
       const page = toPage(raw as ApiInnerPage);
       return (
         <>
           {page.header ? <CmsPageHead header={page.header} crumb={page.title} /> : null}
           {raw.meta.type === 'cms.ExplorePage' ? <ExploreCatalogue query={EMPTY_QUERY} /> : null}
-          {raw.meta.type === 'cms.VisaPage' ? <VisaChecker /> : null}
+          {raw.meta.type === 'cms.VisaPage' ? <VisaFinder /> : null}
+          {raw.meta.type === 'cms.PassportPage' ? <section className="section"><div className="container"><ServiceCards items={(raw as ApiPassportPage).services} /></div></section> : null}
           <Blocks blocks={page.body} content={content} />
         </>
       );
+    }
+    case 'cms.VisaCountryPage': {
+      const c = raw as ApiVisaCountryPage;
+      return (
+        <>
+          <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Visa', href: '/visa' }, { label: c.title }]}
+            title={<>{c.title} <span className="em">visa</span></>} lede={c.intro || undefined} />
+          <section className="section"><div className="container"><ServiceCards items={c.services} /></div></section>
+        </>
+      );
+    }
+    case 'cms.VisaTypePage':
+    case 'cms.PassportServicePage': {
+      const s = toServiceDetail(raw as ApiServicePage);
+      const crumbs = s.kind === 'passport'
+        ? [{ label: 'Home', href: '/' }, { label: 'Passport', href: '/passport' }, { label: s.title }]
+        : [{ label: 'Home', href: '/' }, { label: 'Visa', href: '/visa' }, { label: s.country?.title || '', href: s.country?.path }, { label: s.title }];
+      return <ServiceView s={{ ...s, online: false }} cartId={`preview-${s.pageId}`} crumbs={crumbs} />;
     }
     case 'cms.PackagePage': {
       const pkg = toPackage(raw as ApiPackage);

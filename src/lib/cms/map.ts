@@ -1,8 +1,12 @@
 /* CMS API responses → the website's types. */
-import type { Company, Destination, ImageRef, Navigation, Photo, Service, Story, StoryBlock, TravelPackage, VisaDestination } from '@/types';
+import type {
+  ApplicationForm, Company, CountryRef, Destination, ImageRef, Navigation, Photo, Service, ServiceDetail, Story, StoryBlock, TravelPackage,
+  VisaCategory, VisaService,
+} from '@/types';
 import { BLOCK_TYPES, type Action, type Block, type CmsPage } from './blocks';
 import type {
-  ApiBodyPage, ApiDestination, ApiImage, ApiInnerPage, ApiPackage, ApiService, ApiSettings, ApiStory, ApiStreamBlock, ApiVisaGuide,
+  ApiApplicationForm, ApiBodyPage, ApiCountryCard, ApiDestination, ApiImage, ApiInnerPage, ApiPackage, ApiService, ApiServicePage,
+  ApiSettings, ApiStory, ApiStreamBlock, ApiVisaCategory, ApiVisaService,
 } from './types';
 
 export function toPhoto(img: ApiImage | null | undefined, alt?: string): Photo | null {
@@ -123,20 +127,53 @@ export const toStory = (s: ApiStory): Story => ({
   body: s.body.map(toStoryBlock).filter((b): b is StoryBlock => !!b),
 });
 
-export const toVisaGuide = (g: ApiVisaGuide): VisaDestination => ({
-  id: g.id,
-  name: g.name,
-  image: img(g.image, g.name),
-  note: g.note,
-  processing: g.processing,
-  validity: g.validity,
-  fee: typeof g.fee === 'number' && g.fee > 0 ? g.fee : null,
-  destinationId: g.destination || '',
-  categories: g.categories.map(c => ({
-    id: c.key, name: c.name, icon: c.icon,
-    items: c.items.map(i => ({ id: i.key, label: i.label, why: i.why || '', showWhen: i.show_when, review: i.review })),
+const fee = (v: number | null | undefined) => (typeof v === 'number' && v > 0 ? v : null);
+
+const toCountryRef = (c: ApiCountryCard): CountryRef => ({
+  title: c.title, slug: c.slug, path: c.path, region: c.region, regionLabel: c.region_label,
+});
+
+export const toVisaService = (v: ApiVisaService): VisaService => ({
+  id: v.id, kind: v.kind, title: v.title, name: v.name, path: v.path, summary: v.summary, fee: fee(v.fee),
+  processing: v.processing, validity: v.validity, online: !!v.online,
+  country: v.country ? toCountryRef(v.country) : null, destinationId: v.destination || '',
+});
+
+export const toRequirements = (cats: ApiVisaCategory[]): VisaCategory[] => cats.map(c => ({
+  id: c.key, name: c.name, icon: c.icon,
+  items: c.items.map(i => ({ id: i.key, label: i.label, why: i.why || '', showWhen: i.show_when, review: !!i.review, upload: i.upload || '' })),
+}));
+
+export const toApplicationForm = (f: ApiApplicationForm): ApplicationForm => ({
+  id: f.id, name: f.name, intro: f.intro, declaration: f.declaration,
+  sections: f.sections.map(s => ({
+    key: s.key, title: s.title, intro: s.intro,
+    questions: s.fields.map(q => ({
+      key: q.key, label: q.label, kind: q.kind, required: !!q.required, help: q.help || '', options: q.options || [],
+      full: q.width === 'full' || q.kind === 'textarea' || q.kind === 'checkboxes', showIf: q.show_if || null,
+    })),
   })),
 });
+
+/** "Tourist visa" under Japan reads "Japan tourist visa". */
+export const serviceName = (title: string, country?: string | null) =>
+  country ? `${country} ${title.charAt(0).toLowerCase()}${title.slice(1)}` : title;
+
+export function toServiceDetail(p: ApiServicePage): ServiceDetail {
+  const kind = p.meta.type === 'cms.PassportServicePage' ? 'passport' : 'visa';
+  const c = p.country;
+  const path = p.meta.html_url ? new URL(p.meta.html_url).pathname.replace(/\/+$/, '') : '';
+  return {
+    pageId: p.id, kind, title: p.title, name: serviceName(p.title, c?.title), path,
+    summary: p.summary, fee: fee(p.service_fee), governmentFee: p.government_fee || '', processing: p.processing || '',
+    validity: p.validity || '', requirements: toRequirements(p.requirements || []),
+    steps: p.how_to_apply || [], notes: p.notes || [], faqs: p.faqs || [],
+    form: p.application_form ? toApplicationForm(p.application_form) : null,
+    online: !!p.online && !!p.application_form,
+    country: c ? { ...toCountryRef(c), destinationId: c.destination || '', photo: toPhoto(c.photo, '') } : null,
+    seoTitle: p.meta.seo_title || '', description: p.meta.search_description || p.summary,
+  };
+}
 
 export const toCompany = (c: ApiSettings['company']): Company => ({
   name: c.name, founded: c.founded, phones: c.phones, email: c.email, address: c.address, hours: c.office_hours,

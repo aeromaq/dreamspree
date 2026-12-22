@@ -20,15 +20,27 @@ export const getTransport = (v?: string) =>
   cartCatalog.transportServices.find(t => t.id === v || t.label === v || (t.legacy || []).includes(v || '')) || cartCatalog.transportServices[0];
 export const getPackage = (id?: string | null) => siteContent().packages.find(p => p.id === id);
 export const getDestination = (id?: string | null) => siteContent().destinations.find(d => d.id === id);
-/** Visa assistance choices: the published Visa checklists (fees set in the CMS), then "Another country". */
+/** Visa assistance choices: the published visa types (fees set in the CMS), then "Another country". */
 const OTHER_VISA: VisaOption = { id: 'other', name: 'Another country', fee: null, destinationId: '' };
+/** Carts saved before each visa had its own page used these ids. */
+const OLD_VISA_IDS: Record<string, string> = { japan: 'japan-tourist', korea: 'south-korea-tourist', schengen: 'france-tourist' };
+export const visaServices = () => siteContent().visa;
 export const visaOptions = (): VisaOption[] => [
-  ...siteContent().visa.filter(v => v.id !== OTHER_VISA.id).map(v => ({ id: v.id, name: v.name, fee: v.fee, destinationId: v.destinationId })),
+  ...visaServices().filter(v => v.kind === 'visa').map(v => ({ id: v.id, name: v.name, fee: v.fee, destinationId: v.destinationId })),
   OTHER_VISA,
 ];
 /** A cart item's visa choice; one that is no longer published reads as "Another country". */
-export const getVisaOption = (id?: string | null) => visaOptions().find(v => v.id === id) || OTHER_VISA;
+export const getVisaOption = (id?: string | null) => {
+  const key = id && OLD_VISA_IDS[id] ? OLD_VISA_IDS[id] : id;
+  return visaOptions().find(v => v.id === key) || OTHER_VISA;
+};
+export const getVisaService = (id?: string | null) => visaServices().find(v => v.id === (id && OLD_VISA_IDS[id] ? OLD_VISA_IDS[id] : id));
 export const visaForDestination = (destId?: string | null) => (destId ? visaOptions().find(v => v.destinationId === destId) : undefined);
+/** Where to read about the visa for a destination: its visa page, or the list of countries. */
+export const visaPathFor = (destId?: string | null) => {
+  const v = destId ? visaServices().find(s => s.kind === 'visa' && s.destinationId === destId) : undefined;
+  return v?.path || '/visa';
+};
 export const packagesFor = (destId: string) => siteContent().packages.filter(p => p.destinationId === destId);
 
 /** "Japan, Japan" reads badly: show the country once when destination and country match. */

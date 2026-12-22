@@ -3,6 +3,9 @@
 
 /** The API's public address (the browser calls it directly). */
 export const PUBLIC_API_URL = (process.env.NEXT_PUBLIC_CMS_API_URL || 'https://api-three-delta-79.vercel.app').replace(/\/+$/, '');
+/** Where forms are sent. On the staging preview the API is password-protected, so forms go
+    through this website's own relay (src/app/api/forms) instead; see NEXT_PUBLIC_FORMS_PROXY. */
+export const FORMS_API = process.env.NEXT_PUBLIC_FORMS_PROXY === '1' ? '/api/forms' : `${PUBLIC_API_URL}/api/v1`;
 
 export type FormResult =
   | { ok: true; reference: string; confirmationSent: boolean }
@@ -11,7 +14,7 @@ export type FormResult =
 const FALLBACK = 'We could not send your request just now. Please try again, or contact us by phone or email.';
 
 /** The first problem the API found, in words a visitor understands. */
-function firstProblem(body: unknown): string {
+export function firstProblem(body: unknown): string {
   if (!body || typeof body !== 'object') return '';
   for (const value of Object.values(body as Record<string, unknown>)) {
     if (typeof value === 'string') return value;
@@ -29,7 +32,7 @@ function firstProblem(body: unknown): string {
 export async function sendForm(kind: 'enquiry' | 'quotation', body: Record<string, unknown>): Promise<FormResult> {
   let res: Response;
   try {
-    res = await fetch(`${PUBLIC_API_URL}/api/v1/forms/${kind}/`, {
+    res = await fetch(`${FORMS_API}/forms/${kind}/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ ...body, page: window.location.origin + window.location.pathname }),

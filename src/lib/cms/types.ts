@@ -1,6 +1,6 @@
 /* What the CMS API returns (snake_case, as sent). src/lib/cms/map.ts turns these
    into the website's own types. */
-import type { IconName, TripType, VisaRule, VisaStatus } from '@/types';
+import type { FormFieldKind, IconName, TripType, VisaRule, VisaStatus } from '@/types';
 
 export interface ApiImage {
   id: number;
@@ -56,13 +56,47 @@ export interface ApiStory extends ApiPage {
   body: ApiStoryBlock[];
 }
 
-export interface ApiVisaGuide {
-  id: string; name: string; image: ApiImage | null; note: string; processing: string; validity: string;
-  fee: number | null; destination: string | null;
-  categories: {
-    key: string; name: string; icon: IconName;
-    items: { key: string; label: string; why: string; show_when: VisaRule; review: boolean }[];
-  }[];
+export interface ApiVisaItem {
+  key: string; label: string; why: string; show_when: VisaRule; review: boolean; upload: '' | 'optional' | 'required';
+}
+
+export interface ApiVisaCategory { key: string; name: string; icon: IconName; items: ApiVisaItem[] }
+
+export interface ApiCountryCard { title: string; slug: string; path: string; region: string; region_label: string }
+
+/** A visa type or passport service in the short list form (/api/v1/content/visa-services/). */
+export interface ApiVisaService {
+  id: string; kind: 'visa' | 'passport'; title: string; name: string; path: string; summary: string;
+  fee: number | null; processing: string; validity: string; online: boolean;
+  country: ApiCountryCard | null; destination: string | null;
+}
+
+export interface ApiFormField {
+  key: string; label: string; kind: FormFieldKind; required: boolean; help: string; options: string[];
+  width: 'half' | 'full'; show_if: { key: string; value: string } | null;
+}
+
+export interface ApiApplicationForm {
+  id: string; name: string; intro: string; declaration: string[];
+  sections: { key: string; title: string; intro: string; fields: ApiFormField[] }[];
+}
+
+/** A visa type or passport service page. */
+export interface ApiServicePage extends ApiPage {
+  summary: string; service_fee: number | null; government_fee: string; processing: string; validity: string;
+  requirements: ApiVisaCategory[]; how_to_apply: { title: string; text: string }[]; notes: string[];
+  faqs: { question: string; answer: string }[]; application_form: ApiApplicationForm | null; online: boolean;
+  country?: (ApiCountryCard & { destination: string | null; photo: ApiImage | null }) | null;
+}
+
+export interface ApiServiceCard {
+  id: string; kind: 'visa' | 'passport'; title: string; path: string; summary: string;
+  fee: number | null; processing: string; validity: string; online: boolean;
+}
+
+export interface ApiVisaCountryPage extends ApiPage {
+  region: string; region_label: string; intro: string; lodging: string; photo: ApiImage | null;
+  destination: ApiDestination | null; services: ApiServiceCard[];
 }
 
 export interface ApiSettings {
@@ -90,3 +124,5 @@ export interface ApiBodyPage extends ApiPage {
 }
 
 export interface ApiInnerPage extends ApiBodyPage, ApiHeaderFields {}
+
+export interface ApiPassportPage extends ApiInnerPage { services: ApiServiceCard[] }

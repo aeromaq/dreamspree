@@ -10,7 +10,7 @@ import { useActions } from '@/components/providers/ActionsProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { useSiteContent } from '@/components/providers/ContentProvider';
 import { useToday } from '@/components/providers/TodayProvider';
-import { departuresFor, getDestination } from '@/lib/catalog';
+import { departuresFor, getDestination, visaPathFor } from '@/lib/catalog';
 import { daysBetween } from '@/lib/dates';
 import { fmtDate, fmtPHP, fmtRange } from '@/lib/format';
 import { imgAttrs } from '@/lib/images';
@@ -40,7 +40,6 @@ const SORTERS: Record<Exclude<Sort, 'recommended'>, Sorter> = {
 };
 /** Packages featured on the homepage first, in that order; the rest keep the CMS order. */
 const recommended = (featured: string[]): Sorter => (a, b) => (featured.indexOf(a.id) + 1 || 99) - (featured.indexOf(b.id) + 1 || 99);
-const VISA_ROUTE: Record<string, string> = { japan: 'japan', 'south-korea': 'korea' };
 
 function initialDuration(q: ExploreQuery): Duration {
   // A flexible search ("5 nights, any month") pre-sets the duration filter
@@ -221,8 +220,8 @@ export function ExploreCatalogue({ query }: { query: ExploreQuery }) {
                     <p>{d.blurb}</p>
                     {/visa/i.test(d.blurb) ? null : <p className="small"><strong>{visaLine}</strong></p>}
                     <div className="cluster" style={{ gap: 8, marginTop: 4 }}>
-                      {VISA_ROUTE[d.id]
-                        ? <Link className="btn btn--sm btn--primary" href={`/visa?dest=${VISA_ROUTE[d.id]}`}><Icon name="passport" /> Check visa readiness</Link>
+                      {d.visa === 'required' && visaPathFor(d.id) !== '/visa'
+                        ? <Link className="btn btn--sm btn--primary" href={visaPathFor(d.id)}><Icon name="passport" /> Visa requirements</Link>
                         : <button type="button" className="btn btn--sm btn--ghost" onClick={() => openEnquiry({ destination: d.name, title: `Plan a ${d.name} trip` })}><Icon name="headset" /> Ask a consultant</button>}
                       <button type="button" className="btn btn--sm btn--link" onClick={() => setDest('')}>Show all destinations</button>
                     </div>

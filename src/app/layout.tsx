@@ -17,6 +17,7 @@ import { getSiteContent } from '@/lib/cms/content';
 import { todayISO } from '@/lib/dates';
 import '@/styles/styles.css';
 import '@/styles/components.css';
+import '@/styles/visa.css';
 import '@/styles/responsive.css';
 
 const manrope = Manrope({ subsets: ['latin'], weight: 'variable', variable: '--font-manrope', display: 'swap' });

@@ -23,7 +23,7 @@ import { useSiteContent } from '@/components/providers/ContentProvider';
 import { useToday } from '@/components/providers/TodayProvider';
 import { cartCatalog as C } from '@/data/cart-catalog';
 import type { CartData, FlightLeg } from '@/lib/cart/types';
-import { departuresFor, getDestination, getTransport, visaOptions } from '@/lib/catalog';
+import { departuresFor, getDestination, getTransport, getVisaService, visaOptions } from '@/lib/catalog';
 import type { SingleRoute } from '@/lib/includes';
 import { motion } from '@/lib/motion';
 import { SEARCH_TAB_EVENT } from '@/lib/search-tab';
@@ -462,7 +462,7 @@ function TabForm({ tab, carry, type, setType, trip, setTrip, goTab, remountFligh
           {paxField('Applicants', 'applicant')}
         </>
       );
-      foot = <>{hint('passport', <>Want to see the documents first? <Link href="/visa">Run the Visa Readiness Checker</Link>.</>)}<Alt onClick={() => openMulti('visa')} icon="plus" strong="Add another country" text="for a multi-country trip" /></>;
+      foot = <>{hint('passport', <>Want to see the documents first? <Link href={getVisaService(select)?.path || '/visa'}>Check the requirements and apply online</Link>.</>)}<Alt onClick={() => openMulti('visa')} icon="plus" strong="Add another country" text="for a multi-country trip" /></>;
       break;
     case 'flights':
       top = tripField;

@@ -242,7 +242,7 @@ function VisaSuggestions({ items }: { items: CartItem[] }) {
       {out.map(({ key, p, v }) => (
         <div key={key} className="notice cart-suggest">
           <Icon name="passport" />
-          <div><strong>{p.destination} needs a visa for Philippine passport holders.</strong> Add {v.name} visa assistance so your consultant prepares the checklist and books the appointment.</div>
+          <div><strong>{p.destination} needs a visa for Philippine passport holders.</strong> Add {v.name} assistance so your consultant checks your documents and books the appointment.</div>
           <button type="button" className="btn btn--sm btn--primary" onClick={() => openCartNew('visa', { country: v.id })}><Icon name="bagPlus" /> Add visa</button>
         </div>
       ))}
@@ -294,7 +294,7 @@ function Empty() {
         <p>Start with a package, then add visa assistance, flights, a hotel or transport. Everything goes to your consultant as one quotation request.</p>
         <div className="cluster" style={{ justifyContent: 'center' }}>
           <Link className="btn btn--primary" href="/explore">Browse packages <Icon name="arrowRight" className="arrow" /></Link>
-          <Link className="btn btn--ghost" href="/visa">Check visa readiness</Link>
+          <Link className="btn btn--ghost" href="/visa">See visa requirements</Link>
         </div>
       </div>
       <CompleteTrip items={[]} empty />
