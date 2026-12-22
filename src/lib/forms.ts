@@ -5,7 +5,11 @@
 export const PUBLIC_API_URL = (process.env.NEXT_PUBLIC_CMS_API_URL || 'https://api-three-delta-79.vercel.app').replace(/\/+$/, '');
 /** Where forms are sent. On the staging preview the API is password-protected, so forms go
     through this website's own relay (src/app/api/forms) instead; see NEXT_PUBLIC_FORMS_PROXY. */
-export const FORMS_API = process.env.NEXT_PUBLIC_FORMS_PROXY === '1' ? '/api/forms' : `${PUBLIC_API_URL}/api/v1`;
+const PROXIED = process.env.NEXT_PUBLIC_FORMS_PROXY === '1';
+const FORMS_API = PROXIED ? '/api/forms' : `${PUBLIC_API_URL}/api/v1`;
+/** Address of a form endpoint, e.g. formsUrl('applications/'). The staging relay takes it
+    without the trailing slash (the website would otherwise redirect, sending uploads twice). */
+export const formsUrl = (path: string) => `${FORMS_API}/${PROXIED ? path.replace(/\/$/, '') : path}`;
 
 export type FormResult =
   | { ok: true; reference: string; confirmationSent: boolean }
@@ -32,7 +36,7 @@ export function firstProblem(body: unknown): string {
 export async function sendForm(kind: 'enquiry' | 'quotation', body: Record<string, unknown>): Promise<FormResult> {
   let res: Response;
   try {
-    res = await fetch(`${FORMS_API}/forms/${kind}/`, {
+    res = await fetch(formsUrl(`forms/${kind}/`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ ...body, page: window.location.origin + window.location.pathname }),

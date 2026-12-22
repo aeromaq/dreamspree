@@ -1,7 +1,7 @@
 /* Online visa and passport applications: document scans are uploaded one by one
    as the applicant adds them, then the application is sent with their ids.
    The API checks everything again and stores the answers and scans encrypted. */
-import { FORMS_API, firstProblem } from './forms';
+import { firstProblem, formsUrl } from './forms';
 
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 export const ACCEPT = 'application/pdf,image/jpeg,image/png';
@@ -59,7 +59,7 @@ export async function uploadDocument(
 
   return new Promise(resolve => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${FORMS_API}/applications/uploads/`);
+    xhr.open('POST', formsUrl('applications/uploads/'));
     xhr.setRequestHeader('Accept', 'application/json');
     xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
     xhr.onerror = () => resolve({ ok: false, message: NETWORK });
@@ -84,7 +84,7 @@ export async function uploadDocument(
 
 export async function removeDocument(doc: UploadedDoc) {
   try {
-    await fetch(`${FORMS_API}/applications/uploads/${doc.id}/`, { method: 'DELETE', headers: { 'X-Upload-Token': doc.token } });
+    await fetch(formsUrl(`applications/uploads/${doc.id}/`), { method: 'DELETE', headers: { 'X-Upload-Token': doc.token } });
   } catch { /* it expires on its own after a day */ }
 }
 
@@ -95,7 +95,7 @@ export type SubmitResult =
 export async function submitApplication(body: Record<string, unknown>): Promise<SubmitResult> {
   let res: Response;
   try {
-    res = await fetch(`${FORMS_API}/applications/`, {
+    res = await fetch(formsUrl('applications/'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),
