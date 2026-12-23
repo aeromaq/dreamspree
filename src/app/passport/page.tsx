@@ -6,7 +6,7 @@ import { ServiceCards } from '@/components/visa/ServiceCards';
 import { getPassportPage, getSiteContent } from '@/lib/cms/content';
 
 // Matches REVALIDATE in src/lib/cms/api.ts
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPassportPage();

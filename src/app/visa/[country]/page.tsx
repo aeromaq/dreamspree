@@ -8,7 +8,7 @@ import { ServiceCards } from '@/components/visa/ServiceCards';
 import { getVisaCountry } from '@/lib/cms/content';
 
 // Matches REVALIDATE in src/lib/cms/api.ts
-export const revalidate = 60;
+export const revalidate = 3600;
 
 // Rendered on the first visit, then cached like the other CMS pages
 export const dynamicParams = true;

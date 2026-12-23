@@ -4,7 +4,7 @@ import { getHomePage, getSiteContent } from '@/lib/cms/content';
 
 /* The homepage is built from the sections staff arrange in the CMS (Pages → Home). */
 // Matches REVALIDATE in src/lib/cms/api.ts (Next.js needs a literal here)
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getHomePage();

@@ -2,7 +2,7 @@
    top of the fetch cache in ./api.ts. */
 import { cache } from 'react';
 import { setSiteContent, type SiteContent } from '@/lib/content';
-import { CmsNotFound, cmsGet, cmsPageAt, cmsPages } from './api';
+import { CmsNotFound, cmsGet, cmsPageAt, cmsPagePaths, cmsPages } from './api';
 import type { CmsPage } from './blocks';
 import type { ServiceDetail } from '@/types';
 import {
@@ -56,6 +56,9 @@ export const getInnerPage = cache(async (path: string, type?: string): Promise<C
   if (!page || (type && page.meta.type !== type)) return null;
   return toPage(page);
 });
+
+/** Website paths of every published standard page (About and any page staff add under the homepage). */
+export const getStandardPagePaths = cache(() => cmsPagePaths('cms.StandardPage'));
 
 /** A country under /visa, with its visa types, or null. */
 export const getVisaCountry = cache(async (slug: string) => {

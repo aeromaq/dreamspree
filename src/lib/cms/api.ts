@@ -1,7 +1,9 @@
 /* Server-side reads from the Wagtail CMS API (the dreamspree-api project).
-   Responses are cached and refreshed in the background every REVALIDATE seconds,
-   so published changes appear within about a minute. If the API cannot be reached
-   during a refresh, visitors keep getting the last good version. */
+   Responses are cached. The CMS asks the website to refresh as soon as anything is
+   published (src/app/api/revalidate), so changes show on the next visit; REVALIDATE is
+   only a safety net in case that request is missed. Keeping it long means a burst of
+   visitors or bots is served from the cache instead of becoming a burst of API calls.
+   If the API cannot be reached during a refresh, visitors keep getting the last good version. */
 import type { ApiPage, ApiPageList } from './types';
 
 export const CMS_API_URL = (process.env.CMS_API_URL || 'https://api-three-delta-79.vercel.app').replace(/\/+$/, '');
@@ -10,8 +12,8 @@ export const CMS_API_URL = (process.env.CMS_API_URL || 'https://api-three-delta-
    Server-side only: the value never reaches the browser. Unset in production. */
 const HEADERS: Record<string, string> = { Accept: 'application/json' };
 if (process.env.CMS_API_BYPASS) HEADERS['x-vercel-protection-bypass'] = process.env.CMS_API_BYPASS;
-/** Seconds before cached CMS content is refreshed. */
-export const REVALIDATE = 60;
+/** Seconds before cached CMS content is refreshed even without a publish (one hour). */
+export const REVALIDATE = 3600;
 export const CMS_TAG = 'cms';
 
 export class CmsNotFound extends Error {}
@@ -37,6 +39,30 @@ export async function cmsPages<T extends ApiPage>(type: string, order?: string):
     out.push(...page.items);
     if (!page.items.length || out.length >= page.meta.total_count) return out;
   }
+}
+
+/** A website path in one spelling (decoded, no trailing slash), so addresses can be compared. */
+export function samePath(path: string): string {
+  let out = path;
+  try {
+    out = decodeURIComponent(path);
+  } catch {
+    // keep as is
+  }
+  return out.replace(/\/+$/, '') || '/';
+}
+
+/** The website path of every live page of a type, e.g. {"/about", "/about/team"}. One small cached request. */
+export async function cmsPagePaths(type: string): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (let offset = 0, total = 1; offset < total; offset += 20) {
+    const qs = new URLSearchParams({ type, fields: '_,html_url', limit: '20', offset: String(offset) });
+    const page = await cmsGet<ApiPageList<{ meta: { html_url: string | null } }>>(`/api/v1/cms/pages/?${qs}`);
+    if (!page.items.length) break;
+    total = page.meta.total_count;
+    for (const item of page.items) if (item.meta.html_url) out.add(samePath(new URL(item.meta.html_url).pathname));
+  }
+  return out;
 }
 
 /** The page published at a website path such as "/about", or null when there is none. */
