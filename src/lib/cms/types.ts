@@ -126,3 +126,10 @@ export interface ApiBodyPage extends ApiPage {
 export interface ApiInnerPage extends ApiBodyPage, ApiHeaderFields {}
 
 export interface ApiPassportPage extends ApiInnerPage { services: ApiServiceCard[] }
+
+/** A country picked in the CMS for the photo grid at the top of /visa. */
+export interface ApiPopularCountry extends ApiCountryCard {
+  photo: ApiImage | null; services: ApiServiceCard[];
+}
+
+export interface ApiVisaPage extends ApiInnerPage { popular?: ApiPopularCountry[] }

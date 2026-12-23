@@ -1,12 +1,12 @@
 /* CMS API responses → the website's types. */
 import type {
-  ApplicationForm, Company, CountryRef, Destination, ImageRef, Navigation, Photo, Service, ServiceDetail, Story, StoryBlock, TravelPackage,
-  VisaCategory, VisaService,
+  ApplicationForm, Company, CountryRef, Destination, ImageRef, Navigation, Photo, PopularCountry, Service, ServiceDetail, Story, StoryBlock,
+  TravelPackage, VisaCategory, VisaService,
 } from '@/types';
 import { BLOCK_TYPES, type Action, type Block, type CmsPage } from './blocks';
 import type {
-  ApiApplicationForm, ApiBodyPage, ApiCountryCard, ApiDestination, ApiImage, ApiInnerPage, ApiPackage, ApiService, ApiServicePage,
-  ApiSettings, ApiStory, ApiStreamBlock, ApiVisaCategory, ApiVisaService,
+  ApiApplicationForm, ApiBodyPage, ApiCountryCard, ApiDestination, ApiImage, ApiInnerPage, ApiPackage, ApiPopularCountry, ApiService,
+  ApiServicePage, ApiSettings, ApiStory, ApiStreamBlock, ApiVisaCategory, ApiVisaService,
 } from './types';
 
 export function toPhoto(img: ApiImage | null | undefined, alt?: string): Photo | null {
@@ -57,6 +57,14 @@ export function toPage(p: ApiBodyPage | ApiInnerPage): CmsPage {
     body: toBlocks(p.body),
   };
 }
+
+/** The Visa page's popular destinations (older APIs send none). */
+export const toPopular = (list: ApiPopularCountry[] | undefined): PopularCountry[] => (list || []).map(c => ({
+  title: c.title, slug: c.slug, path: c.path, region: c.region, regionLabel: c.region_label,
+  // The tile's own text names the country, so the photo needs no description
+  photo: toPhoto(c.photo, ''),
+  services: (c.services || []).map(s => ({ id: s.id, title: s.title, path: s.path, fee: s.fee, processing: s.processing, online: s.online })),
+}));
 
 const img = (i: ApiImage | null, alt?: string): ImageRef => toPhoto(i, alt) || '';
 

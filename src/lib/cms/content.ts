@@ -6,11 +6,12 @@ import { CmsNotFound, cmsGet, cmsPageAt, cmsPagePaths, cmsPages } from './api';
 import type { CmsPage } from './blocks';
 import type { ServiceDetail } from '@/types';
 import {
-  toBlocks, toCompany, toDestination, toNavigation, toPackage, toPage, toPhoto, toService, toServiceDetail, toStory, toVisaService,
+  toBlocks, toCompany, toDestination, toNavigation, toPackage, toPage, toPhoto, toPopular, toService, toServiceDetail, toStory,
+  toVisaService,
 } from './map';
 import type {
   ApiBodyPage, ApiDestination, ApiInnerPage, ApiPackage, ApiPassportPage, ApiService, ApiServicePage, ApiSettings, ApiStory,
-  ApiVisaCountryPage, ApiVisaService,
+  ApiVisaCountryPage, ApiVisaPage, ApiVisaService,
 } from './types';
 
 const getHomeRaw = cache(async () => {
@@ -55,6 +56,13 @@ export const getInnerPage = cache(async (path: string, type?: string): Promise<C
   const page = await cmsPageAt<ApiInnerPage>(path);
   if (!page || (type && page.meta.type !== type)) return null;
   return toPage(page);
+});
+
+/** The Visa page: its CMS page and the popular destinations picked for it. */
+export const getVisaPage = cache(async () => {
+  const page = await cmsPageAt<ApiVisaPage>('/visa');
+  if (!page || page.meta.type !== 'cms.VisaPage') return null;
+  return { page: toPage(page), popular: toPopular(page.popular) };
 });
 
 /** Website paths of every published standard page (About and any page staff add under the homepage). */
