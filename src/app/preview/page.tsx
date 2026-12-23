@@ -7,11 +7,13 @@ import { StoryReader } from '@/components/home/StoryReader';
 import { PackageView } from '@/components/packages/PackageView';
 import { ServiceCards } from '@/components/visa/ServiceCards';
 import { ServiceView } from '@/components/visa/ServiceView';
-import { VisaFinder } from '@/components/visa/VisaFinder';
+import { VisaHub } from '@/components/visa/hub/VisaHub';
 import { cmsPreview } from '@/lib/cms/api';
 import { getSiteContent } from '@/lib/cms/content';
-import { toPackage, toPage, toServiceDetail, toStory } from '@/lib/cms/map';
-import type { ApiInnerPage, ApiPackage, ApiPage, ApiPassportPage, ApiServicePage, ApiStory, ApiVisaCountryPage } from '@/lib/cms/types';
+import { toPackage, toPage, toPopular, toServiceDetail, toStory } from '@/lib/cms/map';
+import type {
+  ApiInnerPage, ApiPackage, ApiPage, ApiPassportPage, ApiServicePage, ApiStory, ApiVisaCountryPage, ApiVisaPage,
+} from '@/lib/cms/types';
 import { PageHead } from '@/components/layout/PageHead';
 import type { SiteContent } from '@/lib/content';
 import { param, type SearchParams } from '@/lib/search-params';
@@ -47,16 +49,16 @@ function PreviewBody({ raw, content }: { raw: ApiPage; content: SiteContent }) {
   switch (raw.meta.type) {
     case 'cms.HomePage':
       return <Blocks blocks={toPage(raw as ApiInnerPage).body} content={content} />;
+    case 'cms.VisaPage':
+      return <VisaHub page={toPage(raw as ApiVisaPage)} popular={toPopular((raw as ApiVisaPage).popular)} passportHeader={null} content={content} />;
     case 'cms.StandardPage':
     case 'cms.ExplorePage':
-    case 'cms.PassportPage':
-    case 'cms.VisaPage': {
+    case 'cms.PassportPage': {
       const page = toPage(raw as ApiInnerPage);
       return (
         <>
           {page.header ? <CmsPageHead header={page.header} crumb={page.title} /> : null}
           {raw.meta.type === 'cms.ExplorePage' ? <ExploreCatalogue query={EMPTY_QUERY} /> : null}
-          {raw.meta.type === 'cms.VisaPage' ? <VisaFinder /> : null}
           {raw.meta.type === 'cms.PassportPage' ? <section className="section"><div className="container"><ServiceCards items={(raw as ApiPassportPage).services} /></div></section> : null}
           <Blocks blocks={page.body} content={content} />
         </>

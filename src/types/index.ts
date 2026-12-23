@@ -195,6 +195,12 @@ export interface VisaService {
   destinationId: string;
 }
 
+/** A country picked in the CMS for the photo grid at the top of /visa. */
+export interface PopularCountry extends CountryRef {
+  photo: Photo | null;
+  services: { id: string; title: string; path: string; fee: number | null; processing: string; online: boolean }[];
+}
+
 /** A choice in the Travel Cart's visa assistance menu. */
 export interface VisaOption { id: string; name: string; fee: number | null; destinationId: string }
 
