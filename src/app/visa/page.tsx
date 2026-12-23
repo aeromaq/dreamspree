@@ -10,7 +10,7 @@ import { getInnerPage, getSiteContent } from '@/lib/cms/content';
 /* Heading and the sections below the countries are edited in the CMS (Pages → Visa);
    each country is a page under it, with its visa types under that. */
 // Matches REVALIDATE in src/lib/cms/api.ts (Next.js needs a literal here)
-export const revalidate = 60;
+export const revalidate = 3600;
 
 const getPage = () => getInnerPage('/visa', 'cms.VisaPage');
 

@@ -2,7 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { CMS_TAG, cmsRefreshIsGenuine } from '@/lib/cms/api';
 
 /* The CMS calls this right after something is published, so the website shows it on
-   the next visit instead of within a minute. The request carries a short-lived token
+   the next visit instead of at the hourly refresh. The request carries a short-lived token
    that only the CMS can make; it is checked with the CMS before anything is refreshed. */
 export async function POST(request: Request) {
   let token = '';

@@ -9,7 +9,7 @@ import { getSiteContent } from '@/lib/cms/content';
 type Params = Promise<{ id: string }>;
 
 // Matches REVALIDATE in src/lib/cms/api.ts (Next.js needs a literal here)
-export const revalidate = 60;
+export const revalidate = 3600;
 // Packages published after the last deploy are rendered on their first visit
 export const dynamicParams = true;
 
